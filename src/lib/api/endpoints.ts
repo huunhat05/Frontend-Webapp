@@ -1,0 +1,210 @@
+// Các lời gọi backend — port từ lib/data/repositories của app Flutter. Chỉ
+// gọi API hiện có của backend, không thêm endpoint mới.
+
+import { api, ApiError } from "./client";
+import { tokenStorage } from "./tokens";
+import {
+  type BillingCycle,
+  type CheckoutStatus,
+  type MealFlag,
+  type MealItemInput,
+  type MealType,
+  type PaymentMethod,
+  type ProfileUpdateInput,
+  type SendCoachMessageResult,
+  type WeightLogEntry,
+  parseAnalysis,
+  parseAppStatus,
+  parseCheckout,
+  parseCoachMessage,
+  parseCoachPage,
+  parseDay,
+  parseEntitlements,
+  parseHome,
+  parseMeal,
+  parseMonth,
+  parseProfile,
+  parseScore,
+  parseSuggestions,
+} from "./models";
+import { formatApiDate, formatApiMonth } from "../format";
+
+interface TokenResult {
+  accessToken: string;
+  refreshToken: string;
+}
+
+// ── Auth ────────────────────────────────────────────────────────────────────
+
+export const authApi = {
+  register(email: string, password: string, extra: { fullName?: string; dob?: string; gender?: string } = {}) {
+    return api<void>("/auth/register", { method: "POST", body: { email, password, ...extra } });
+  },
+  verifyOtp: (email: string, otp: string) => api<void>("/auth/verify-otp", { method: "POST", body: { email, otp } }),
+  resendOtp: (email: string) => api<void>("/auth/resend-otp", { method: "POST", body: { email } }),
+  async login(email: string, password: string) {
+    const r = await api<TokenResult>("/auth/login", { method: "POST", body: { email, password } });
+    tokenStorage.saveTokens(r.accessToken, r.refreshToken);
+    tokenStorage.saveEmail(email);
+  },
+  /** Đổi Google ID token (từ Google Identity Services) lấy token backend. */
+  async loginWithGoogle(idToken: string, email: string | null) {
+    const r = await api<TokenResult>("/auth/google", { method: "POST", body: { idToken } });
+    tokenStorage.saveTokens(r.accessToken, r.refreshToken);
+    if (email) tokenStorage.saveEmail(email);
+  },
+  forgotPassword: (email: string) => api<void>("/auth/forgot-password", { method: "POST", body: { email } }),
+  resetPassword: (email: string, otp: string, newPassword: string) =>
+    api<void>("/auth/reset-password", { method: "POST", body: { email, otp, newPassword } }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api<void>("/auth/change-password", { method: "POST", body: { currentPassword, newPassword } }),
+  /** Best-effort: lỗi mạng vẫn xoá token cục bộ. */
+  async logout() {
+    const refreshToken = tokenStorage.refreshToken();
+    if (refreshToken) {
+      try {
+        await api<void>("/auth/logout", { method: "POST", body: { refreshToken } });
+      } catch {}
+    }
+    tokenStorage.clear();
+  },
+};
+
+// ── App status ──────────────────────────────────────────────────────────────
+
+export const appStatusApi = {
+  fetch: async () => parseAppStatus(await api("/app/status")),
+};
+
+// ── Profile ─────────────────────────────────────────────────────────────────
+
+export const profileApi = {
+  get: async () => parseProfile(await api("/profile")),
+  update: async (input: ProfileUpdateInput) => parseProfile(await api("/profile", { method: "PUT", body: input })),
+  updateWeight: (date: Date, weightKg: number) =>
+    api<WeightLogEntry>(`/weights/${formatApiDate(date)}`, { method: "PUT", body: { weightKg } }),
+};
+
+// ── Home ────────────────────────────────────────────────────────────────────
+
+export const homeApi = {
+  summary: async (today: Date) => parseHome(await api("/home", { query: { date: formatApiDate(today) } })),
+};
+
+// ── Nutrition / meals ───────────────────────────────────────────────────────
+
+export interface AddMealInput {
+  date: Date;
+  mealType: MealType;
+  eatenTime?: string;
+  note?: string;
+  items: MealItemInput[];
+  source?: string;
+  imageKey?: string;
+  flags?: MealFlag[];
+  aiQuality?: number;
+}
+
+export const nutritionApi = {
+  day: async (date: Date) => parseDay(await api("/nutrition", { query: { date: formatApiDate(date) } })),
+  month: async (month: Date) => parseMonth(await api("/nutrition/month", { query: { month: formatApiMonth(month) } })),
+  async analyzeImage(image: Blob, opts: { note?: string; mealType?: MealType } = {}) {
+    const form = new FormData();
+    form.append("image", image, `meal_${Date.now()}.jpg`);
+    if (opts.note?.trim()) form.append("note", opts.note.trim());
+    if (opts.mealType) form.append("mealType", opts.mealType);
+    return parseAnalysis(await api("/meals/analyze", { method: "POST", body: form, timeoutMs: 75000 }));
+  },
+  async scoreMeal(mealType: MealType, items: MealItemInput[], flags?: MealFlag[], aiQuality?: number) {
+    const r = await api("/meals/score", {
+      method: "POST",
+      body: { mealType, items, ...(flags ? { flags } : {}), ...(aiQuality != null ? { aiQuality } : {}) },
+    });
+    return r ? parseScore(r) : null;
+  },
+  async suggestions(date: Date, mealType?: MealType | null, refresh = false) {
+    return parseSuggestions(
+      await api("/nutrition/suggestions", {
+        query: { date: formatApiDate(date), mealType: mealType ?? undefined, refresh: refresh || undefined },
+        timeoutMs: 60000,
+      }),
+    );
+  },
+  async addMealItems(input: AddMealInput) {
+    return parseMeal(
+      await api("/meals", {
+        method: "POST",
+        body: {
+          date: formatApiDate(input.date),
+          mealType: input.mealType,
+          ...(input.eatenTime != null ? { eatenTime: input.eatenTime } : {}),
+          ...(input.note != null ? { note: input.note } : {}),
+          ...(input.source != null ? { source: input.source } : {}),
+          ...(input.imageKey != null ? { imageKey: input.imageKey } : {}),
+          ...(input.flags?.length ? { flags: input.flags } : {}),
+          ...(input.aiQuality != null ? { aiQuality: input.aiQuality } : {}),
+          items: input.items,
+        },
+      }),
+    );
+  },
+  updateMeal: async (mealId: string, eatenTime: string | null, note: string | null) =>
+    parseMeal(await api(`/meals/${mealId}`, { method: "PATCH", body: { eatenTime, note } })),
+  updateMealItem: async (mealId: string, itemId: string, item: MealItemInput) =>
+    parseMeal(await api(`/meals/${mealId}/items/${itemId}`, { method: "PUT", body: item })),
+  deleteMealItem: async (mealId: string, itemId: string) =>
+    parseMeal(await api(`/meals/${mealId}/items/${itemId}`, { method: "DELETE" })),
+  deleteMeal: (mealId: string) => api<void>(`/meals/${mealId}`, { method: "DELETE" }),
+};
+
+// ── Coach ───────────────────────────────────────────────────────────────────
+
+export const coachApi = {
+  messages: async (before?: string, limit = 30) =>
+    parseCoachPage(await api("/coach/messages", { query: { limit, before } })),
+  async send(content: string): Promise<SendCoachMessageResult> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const r = await api<any>("/coach/messages", { method: "POST", body: { content }, timeoutMs: 60000 });
+    return {
+      userMessage: parseCoachMessage(r.userMessage),
+      assistantMessage: parseCoachMessage(r.assistantMessage),
+      remainingToday: typeof r.remainingToday === "number" ? r.remainingToday : 0,
+    };
+  },
+  clear: () => api<void>("/coach/messages", { method: "DELETE" }),
+};
+
+// ── Subscription / billing ──────────────────────────────────────────────────
+
+export const billingUnavailable = new ApiError(
+  "billing_unavailable",
+  "Thanh toán online sắp ra mắt, bạn vui lòng quay lại sau nhé.",
+);
+
+async function billing<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (e) {
+    if (e instanceof ApiError && (e.code === "api_not_found" || e.code === "resource_not_found")) {
+      throw billingUnavailable;
+    }
+    throw e;
+  }
+}
+
+export const subscriptionApi = {
+  entitlements: async () => parseEntitlements(await api("/me/entitlements")),
+  createCheckout: (cycle: BillingCycle, method: PaymentMethod) =>
+    billing(async () => parseCheckout(await api("/billing/checkout", { method: "POST", body: { cycle, method } }))),
+  checkoutStatus: (id: string) =>
+    billing(async () => {
+      const r = await api<{ status?: string }>(`/billing/checkout/${id}`);
+      const s = r?.status;
+      return (s === "PAID" || s === "EXPIRED" || s === "CANCELED" ? s : "PENDING") as CheckoutStatus;
+    }),
+  async cancelCheckout(id: string) {
+    try {
+      await api<void>(`/billing/checkout/${id}`, { method: "DELETE" });
+    } catch {}
+  },
+};

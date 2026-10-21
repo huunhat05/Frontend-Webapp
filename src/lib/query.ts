@@ -1,0 +1,73 @@
+// QueryClient dùng chung + query key + hook dữ liệu — thay cho các Riverpod
+// provider (profile, entitlements, home, nutrition, app status).
+
+import { QueryClient, useQuery } from "@tanstack/react-query";
+import { appStatusApi, homeApi, nutritionApi, profileApi, subscriptionApi } from "./api/endpoints";
+import { BENIGN_APP_STATUS, type Entitlements, type Quota } from "./api/models";
+import { formatApiDate, formatApiMonth } from "./format";
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+export const qk = {
+  appStatus: ["appStatus"] as const,
+  profile: ["profile"] as const,
+  entitlements: ["entitlements"] as const,
+  home: ["home"] as const,
+  day: (d: Date) => ["nutrition", "day", formatApiDate(d)] as const,
+  dayAll: ["nutrition", "day"] as const,
+  month: (m: Date) => ["nutrition", "month", formatApiMonth(m)] as const,
+  monthAll: ["nutrition", "month"] as const,
+};
+
+/** Lỗi mạng khi lấy status → coi như bình thường, không chặn app. */
+export const useAppStatus = () =>
+  useQuery({
+    queryKey: qk.appStatus,
+    queryFn: () => appStatusApi.fetch().catch(() => BENIGN_APP_STATUS),
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
+  });
+
+export const useProfile = (enabled = true) =>
+  useQuery({ queryKey: qk.profile, queryFn: profileApi.get, enabled });
+
+export const useEntitlements = (enabled = true) =>
+  useQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements, enabled });
+
+export const useHomeSummary = (enabled = true) =>
+  useQuery({ queryKey: qk.home, queryFn: () => homeApi.summary(new Date()), enabled });
+
+export const useNutritionDay = (date: Date) =>
+  useQuery({ queryKey: qk.day(date), queryFn: () => nutritionApi.day(date), placeholderData: (prev) => prev });
+
+export const useNutritionMonth = (month: Date) =>
+  useQuery({ queryKey: qk.month(month), queryFn: () => nutritionApi.month(month), placeholderData: (prev) => prev });
+
+/** Sau khi thêm/sửa/xoá bữa ăn: làm mới ngày đó, tháng, home và quota. */
+export function invalidateNutrition(date?: Date) {
+  if (date) queryClient.invalidateQueries({ queryKey: qk.day(date) });
+  else queryClient.invalidateQueries({ queryKey: qk.dayAll });
+  queryClient.invalidateQueries({ queryKey: qk.monthAll });
+  queryClient.invalidateQueries({ queryKey: qk.home });
+}
+
+export type AiFeature = "photo" | "suggestion" | "coach";
+
+/** Backend báo hết lượt → cập nhật quota cục bộ ngay (như markExhausted). */
+export function markQuotaExhausted(feature: AiFeature) {
+  queryClient.setQueryData<Entitlements>(qk.entitlements, (e) => {
+    if (!e) return e;
+    const exhaust = (q: Quota): Quota => ({ limit: q.limit, used: q.limit, remaining: 0 });
+    if (feature === "photo") return { ...e, photoAnalysis: exhaust(e.photoAnalysis) };
+    if (feature === "suggestion") return { ...e, suggestion: exhaust(e.suggestion) };
+    return { ...e, coach: exhaust(e.coach) };
+  });
+}
