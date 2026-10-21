@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+/* Token màu/font — lấy từ lib/theme (app_colors.dart, neu_tokens.dart). */
+@theme {
+  --font-inter: var(--nf-inter), system-ui, sans-serif;
+  --font-baloo: var(--nf-baloo2), var(--nf-inter), sans-serif;
+  --font-baloo-bhai: var(--nf-baloo-bhai2), var(--nf-inter), sans-serif;
+  --font-fredoka: var(--nf-fredoka), sans-serif;
+
+  --color-primary: #4f46e5;
+  --color-primary-light: #eef2ff;
+  --color-primary-dark: #3730a3;
+  --color-secondary: #7c3aed;
+  --color-success: #10b981;
+  --color-success-light: #d1fae5;
+  --color-error: #ef4444;
+  --color-error-light: #fee2e2;
+  --color-warning: #f59e0b;
+  --color-warning-light: #fef3c7;
+  --color-ink: #111827;
+  --color-ink-2: #6b7280;
+  --color-hint: #9ca3af;
+  --color-border: #e5e7eb;
+  --color-divider: #f3f4f6;
+  --color-surface: #f9fafb;
+
+  --color-neu-main: #f4f2f8;
+  --color-neu-auth: #eee6f6;
+  --color-neu-hint: #7a7a7a;
+  --color-violet-ink: #5826a8;
+  --color-violet-mid: #7b5ea7;
+
+  --color-brand-top: #a957d7;
+  --color-brand-bottom: #abc1fd;
+  --color-brand-deep: #7c3aed;
+}
+
+:root {
+  --neu-main: #f4f2f8;
+  --neu-auth: #eee6f6;
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--neu-main);
+  color: #111827;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+body {
+  font-family: var(--font-inter);
+  min-height: 100dvh;
+}
+
+/* Flutter Text không đặt height → cao theo metric của font (≈ line-height:
+   normal). Preflight của Tailwind đặt 1.5 cho html → mọi dòng cao hơn app. */
+html,
+body,
+button,
+input,
+textarea {
+  line-height: normal;
+}
+
+/* Đặt trong layer: style ngoài layer luôn thắng utility của Tailwind v4
+   (vd .neu-btn{display:inline-block} sẽ đè class "flex"). */
+@layer components {
+  /* Nút: bỏ style mặc định, giữ viền focus nhìn thấy được khi dùng bàn phím. */
+  .neu-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    display: inline-block;
+    /* inline-block nằm trên baseline → chừa khe dưới chân chữ, làm nút lệch lên. */
+    vertical-align: top;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .neu-btn:focus-visible {
+    outline: 2.5px solid #7b5ea7;
+    outline-offset: 3px;
+    border-radius: 999px;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2.5px solid #7b5ea7;
+    outline-offset: 2px;
+  }
+
+  .neu-input {
+    font-family: var(--font-inter);
+    font-size: 15px;
+    color: #111827;
+  }
+  .neu-input::placeholder {
+    color: #7a7a7a;
+    opacity: 1;
+  }
+  /* Autofill của trình duyệt không được phủ nền vàng lên vỏ neu. */
+  .neu-input:-webkit-autofill {
+    -webkit-text-fill-color: #111827;
+    transition: background-color 600000s 0s;
+  }
+
+  /* Bong bóng lỗi dưới ô nhập (NeuFieldError). */
+  .field-error-bubble {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 6px 12px 6px 6px;
+    border-radius: 12px;
+    background: linear-gradient(to bottom, #fff4f7, #ffe8ef);
+    border: 1px solid rgba(225, 29, 72, 0.2);
+    box-shadow: 0 1.5px 3px rgba(225, 29, 72, 0.25);
+  }
+  .field-error-bubble::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: var(--tail-x, 16px);
+    width: 10px;
+    height: 10px;
+    background: #fff4f7;
+    border-left: 1px solid rgba(225, 29, 72, 0.2);
+    border-top: 1px solid rgba(225, 29, 72, 0.2);
+    transform: rotate(45deg);
+    border-top-left-radius: 3px;
+  }
+  .field-error-badge {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff6b8b, #e11d48);
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35);
+  }
+  .field-error-text {
+    font-family: var(--font-inter);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #b4235a;
+  }
+
+  /* Ẩn thanh cuộn ngang cho dải chip/ngày nhưng vẫn cuộn được. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
