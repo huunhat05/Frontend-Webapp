@@ -643,3 +643,34 @@ export const parseAppStatus = (j: Json): AppStatus => {
     },
   };
 };
+
+// ── Đánh giá app ────────────────────────────────────────────────────────────
+
+export interface ReviewImage {
+  key: string;
+  /** URL xem có chữ ký (hết hạn ~60 phút); null khi server chưa bật lưu ảnh. */
+  url: string | null;
+}
+
+export interface AppReview {
+  rating: number;
+  comment: string | null;
+  images: ReviewImage[];
+  updatedAt: string | null;
+}
+
+const parseReviewImage = (j: Json): ReviewImage | null =>
+  j && typeof j.key === "string" ? { key: j.key, url: strOrNull(j.url) } : null;
+
+/** GET /reviews/me trả result = null khi chưa đánh giá. */
+export const parseReview = (j: Json): AppReview | null => {
+  if (!j || typeof j.rating !== "number") return null;
+  return {
+    rating: num(j.rating),
+    comment: strOrNull(j.comment),
+    images: arr(j.images).map(parseReviewImage).filter((x): x is ReviewImage => x !== null),
+    updatedAt: strOrNull(j.updatedAt),
+  };
+};
+
+export { parseReviewImage };

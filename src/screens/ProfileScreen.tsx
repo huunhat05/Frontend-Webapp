@@ -16,7 +16,9 @@ import { ProBadge } from "@/components/pro/ProBadge";
 import { useElementWidth } from "@/components/pro/useElementWidth";
 import { ACTIVITY_LABEL, GOAL_LABEL, isPro, type HealthProfile } from "@/lib/api/models";
 import { NeuRadius, NeuTones } from "@/lib/neu";
-import { useEntitlements, useHomeSummary, useProfile } from "@/lib/query";
+import { useEntitlements, useHomeSummary, useMyReview, useProfile } from "@/lib/query";
+import { APP_BUILD, APP_VERSION } from "@/lib/appInfo";
+import { showReviewSheet } from "@/components/review/ReviewSheet";
 import { Routes } from "@/lib/routes";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { useAuth } from "@/stores/auth";
@@ -33,10 +35,17 @@ export function ProfileScreen() {
   const { isWide } = useBreakpoint();
   const router = useRouter();
   const desktop = width >= DESKTOP_WIDTH;
+  const review = useMyReview().data;
 
   const settings: SettingItem[] = [
     { icon: "person_outline_rounded", label: "Chỉnh sửa hồ sơ", onTap: () => router.push(Routes.profileEdit) },
     { icon: "lock_outline_rounded", label: "Đổi mật khẩu", onTap: () => router.push(Routes.profileChangePassword) },
+    {
+      icon: "star_rounded",
+      label: "Đánh giá Snaf",
+      trailing: review ? `${review.rating}★` : undefined,
+      onTap: () => void showReviewSheet({ mode: "profile" }),
+    },
     { icon: "info_outline_rounded", label: "Về Snaf", onTap: showAboutDialog },
   ];
 
@@ -108,10 +117,6 @@ function LogoutButton() {
     </NeuButton>
   );
 }
-
-// Tên APP_VERSION giống pubspec (1.0.0+1) — web không có PackageInfo.
-const APP_VERSION = "1.0.0";
-const APP_BUILD = "1";
 
 function showAboutDialog() {
   showDialog((close) => (
@@ -504,6 +509,8 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 interface SettingItem {
   icon: IconName;
   label: string;
+  /** Chữ nhỏ bên phải (vd số sao đã chấm). */
+  trailing?: string;
   onTap: () => void;
 }
 
@@ -526,6 +533,11 @@ function SettingsGroup({ items }: { items: SettingItem[] }) {
             <span className="ml-4 min-w-0 flex-1 font-inter text-[14px] font-medium" style={{ color: T.text }}>
               {it.label}
             </span>
+            {it.trailing && (
+              <span className="mr-1 font-inter text-[13px] font-semibold" style={{ color: "#B45309" }}>
+                {it.trailing}
+              </span>
+            )}
             <Icon name="chevron_right_rounded" size={18} color={T.hint} />
           </button>
         </div>

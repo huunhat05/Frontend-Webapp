@@ -8,6 +8,7 @@ import { Toaster } from "@/components/Toast";
 import { AppStatusDialogs } from "@/components/app-status/AppStatusDialogs";
 import { OverlayHost } from "@/components/overlay/overlay";
 import { AnalysisIndicator } from "@/components/nutrition/AnalysisIndicator";
+import { ReviewPromptHost } from "@/components/review/ReviewPromptHost";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <MotionConfig reducedMotion="user">
         <AppGate>{children}</AppGate>
         <AnalysisIndicator />
+        <ReviewPromptHost />
         <AppStatusDialogs />
         <OverlayHost />
         <Toaster />

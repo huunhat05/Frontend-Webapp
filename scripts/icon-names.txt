@@ -105,3 +105,5 @@ wb_twilight_rounded
 whatshot_rounded
 workspace_premium_rounded
 
+star_outline_rounded
+rate_review_rounded

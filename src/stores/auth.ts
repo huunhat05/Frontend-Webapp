@@ -12,6 +12,7 @@ import { queryClient } from "@/lib/query";
 import { closeAllOverlays } from "@/components/overlay/overlay";
 import { useAnalysis } from "./analysis";
 import { useCoach } from "./coach";
+import { resetReviewPrompt } from "@/lib/reviewPrompt";
 
 type Status = "loading" | "authed" | "guest";
 
@@ -70,6 +71,7 @@ export const useAuth = create<AuthState>((set, get) => ({
       } catch {}
       closeAllOverlays();
       useAnalysis.getState().clear();
+      resetReviewPrompt();
       useCoach.getState().reset();
       queryClient.clear();
       set({ status: "guest", email: null });
@@ -87,6 +89,7 @@ if (typeof window !== "undefined") {
   onForceLogout(() => {
     closeAllOverlays();
     useAnalysis.getState().clear();
+    resetReviewPrompt();
     useCoach.getState().reset();
     queryClient.clear();
     useAuth.setState({ status: "guest", email: null });
@@ -102,6 +105,7 @@ if (typeof window !== "undefined") {
     if (!has && status === "authed") {
       closeAllOverlays();
       useAnalysis.getState().clear();
+      resetReviewPrompt();
       useCoach.getState().reset();
       queryClient.clear();
       useAuth.setState({ status: "guest", email: null });

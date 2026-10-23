@@ -2,7 +2,7 @@
 // provider (profile, entitlements, home, nutrition, app status).
 
 import { QueryClient, useQuery } from "@tanstack/react-query";
-import { appStatusApi, homeApi, nutritionApi, profileApi, subscriptionApi } from "./api/endpoints";
+import { appStatusApi, homeApi, nutritionApi, profileApi, reviewApi, subscriptionApi } from "./api/endpoints";
 import { BENIGN_APP_STATUS, type Entitlements, type Quota } from "./api/models";
 import { formatApiDate, formatApiMonth } from "./format";
 
@@ -27,6 +27,7 @@ export const qk = {
   dayAll: ["nutrition", "day"] as const,
   month: (m: Date) => ["nutrition", "month", formatApiMonth(m)] as const,
   monthAll: ["nutrition", "month"] as const,
+  review: ["review", "me"] as const,
 };
 
 /** Lỗi mạng khi lấy status → coi như bình thường, không chặn app. */
@@ -46,6 +47,9 @@ export const useEntitlements = (enabled = true) =>
 
 export const useHomeSummary = (enabled = true) =>
   useQuery({ queryKey: qk.home, queryFn: () => homeApi.summary(new Date()), enabled });
+
+export const useMyReview = (enabled = true) =>
+  useQuery({ queryKey: qk.review, queryFn: reviewApi.mine, enabled, staleTime: 5 * 60_000 });
 
 export const useNutritionDay = (date: Date) =>
   useQuery({ queryKey: qk.day(date), queryFn: () => nutritionApi.day(date), placeholderData: (prev) => prev });

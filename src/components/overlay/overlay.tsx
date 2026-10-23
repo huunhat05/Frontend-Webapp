@@ -33,7 +33,7 @@ interface OverlayEntry {
   barrierColor?: string;
 }
 
-const useOverlays = create<{ stack: OverlayEntry[] }>(() => ({ stack: [] }));
+export const useOverlays = create<{ stack: OverlayEntry[] }>(() => ({ stack: [] }));
 let seq = 0;
 
 function push<T>(entry: Omit<OverlayEntry, "id" | "resolve" | "path">): Promise<T | undefined> {

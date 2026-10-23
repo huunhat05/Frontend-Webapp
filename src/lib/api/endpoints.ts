@@ -24,6 +24,8 @@ import {
   parseMeal,
   parseMonth,
   parseProfile,
+  parseReview,
+  parseReviewImage,
   parseScore,
   parseSuggestions,
 } from "./models";
@@ -207,4 +209,26 @@ export const subscriptionApi = {
       await api<void>(`/billing/checkout/${id}`, { method: "DELETE" });
     } catch {}
   },
+};
+
+// ── Đánh giá app ────────────────────────────────────────────────────────────
+
+export const reviewApi = {
+  mine: async () => parseReview(await api("/reviews/me")),
+  /** Upload 1 ảnh tạm (key tmp/...) — chỉ gắn vào đánh giá khi gửi kèm imageKeys. */
+  async uploadImage(image: Blob) {
+    const form = new FormData();
+    form.append("image", image, `review_${Date.now()}.jpg`);
+    const r = parseReviewImage(await api("/reviews/me/images", { method: "POST", body: form, timeoutMs: 45000 }));
+    if (!r) throw new ApiError("unknown_error", "Không tải được ảnh lên, vui lòng thử lại.");
+    return r;
+  },
+  /** Mỗi tài khoản 1 đánh giá — gửi lại là ghi đè. imageKeys là danh sách ảnh cuối cùng (≤ 3). */
+  submit: async (rating: number, comment: string, appVersion: string, imageKeys: string[]) =>
+    parseReview(
+      await api("/reviews/me", {
+        method: "PUT",
+        body: { rating, comment: comment.trim() || null, appVersion, platform: "web", imageKeys },
+      }),
+    ),
 };

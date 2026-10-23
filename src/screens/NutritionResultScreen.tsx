@@ -12,6 +12,7 @@ import { NeuButton, NeuCard, NeuChip, NeuIconButton, NeuInsetShell, NeuSurface, 
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { DesktopFrame } from "@/components/nav/MainShell";
 import { toast } from "@/components/Toast";
+import { recordMealSaved } from "@/lib/reviewPrompt";
 import { SheetHandle, showSheet } from "@/components/overlay/overlay";
 import { showPaywall } from "@/components/pro/Paywall";
 import { Ring } from "@/components/camera/Ring";
@@ -301,6 +302,7 @@ export function NutritionResultScreen() {
       });
       invalidateNutrition(date);
       toast.success("Đã lưu bữa ăn");
+      recordMealSaved();
       saved.current = true;
       router.replace(Routes.mainHome);
     } catch (e) {
