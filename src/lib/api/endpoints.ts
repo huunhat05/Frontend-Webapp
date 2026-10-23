@@ -30,6 +30,7 @@ import {
   parseSuggestions,
 } from "./models";
 import { formatApiDate, formatApiMonth } from "../format";
+import { clearAttribution, pendingAttribution } from "../attribution";
 
 interface TokenResult {
   accessToken: string;
@@ -39,8 +40,13 @@ interface TokenResult {
 // ── Auth ────────────────────────────────────────────────────────────────────
 
 export const authApi = {
-  register(email: string, password: string, extra: { fullName?: string; dob?: string; gender?: string } = {}) {
-    return api<void>("/auth/register", { method: "POST", body: { email, password, ...extra } });
+  async register(email: string, password: string, extra: { fullName?: string; dob?: string; gender?: string } = {}) {
+    // Tài khoản được tạo ngay ở bước này (chờ OTP) → gắn nguồn quảng cáo tại đây.
+    await api<void>("/auth/register", {
+      method: "POST",
+      body: { email, password, ...extra, attribution: pendingAttribution() },
+    });
+    clearAttribution();
   },
   verifyOtp: (email: string, otp: string) => api<void>("/auth/verify-otp", { method: "POST", body: { email, otp } }),
   resendOtp: (email: string) => api<void>("/auth/resend-otp", { method: "POST", body: { email } }),
@@ -51,7 +57,11 @@ export const authApi = {
   },
   /** Đổi Google ID token (từ Google Identity Services) lấy token backend. */
   async loginWithGoogle(idToken: string, email: string | null) {
-    const r = await api<TokenResult>("/auth/google", { method: "POST", body: { idToken } });
+    const r = await api<TokenResult>("/auth/google", {
+      method: "POST",
+      body: { idToken, attribution: pendingAttribution() },
+    });
+    clearAttribution();
     tokenStorage.saveTokens(r.accessToken, r.refreshToken);
     if (email) tokenStorage.saveEmail(email);
   },
