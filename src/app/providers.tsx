@@ -7,6 +7,7 @@ import { AppGate } from "@/components/AppGate";
 import { Toaster } from "@/components/Toast";
 import { AppStatusDialogs } from "@/components/app-status/AppStatusDialogs";
 import { OverlayHost } from "@/components/overlay/overlay";
+import { AnalysisIndicator } from "@/components/nutrition/AnalysisIndicator";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {/* Tôn trọng "giảm chuyển động" của hệ điều hành cho mọi animation motion. */}
       <MotionConfig reducedMotion="user">
         <AppGate>{children}</AppGate>
+        <AnalysisIndicator />
         <AppStatusDialogs />
         <OverlayHost />
         <Toaster />

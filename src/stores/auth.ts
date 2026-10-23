@@ -10,6 +10,8 @@ import { onForceLogout } from "@/lib/api/client";
 import { prefs, tokenStorage } from "@/lib/api/tokens";
 import { queryClient } from "@/lib/query";
 import { closeAllOverlays } from "@/components/overlay/overlay";
+import { useAnalysis } from "./analysis";
+import { useCoach } from "./coach";
 
 type Status = "loading" | "authed" | "guest";
 
@@ -67,6 +69,8 @@ export const useAuth = create<AuthState>((set, get) => ({
         window.google?.accounts.id.disableAutoSelect();
       } catch {}
       closeAllOverlays();
+      useAnalysis.getState().clear();
+      useCoach.getState().reset();
       queryClient.clear();
       set({ status: "guest", email: null });
     }
@@ -82,6 +86,8 @@ export const useAuth = create<AuthState>((set, get) => ({
 if (typeof window !== "undefined") {
   onForceLogout(() => {
     closeAllOverlays();
+    useAnalysis.getState().clear();
+    useCoach.getState().reset();
     queryClient.clear();
     useAuth.setState({ status: "guest", email: null });
   });
@@ -95,6 +101,8 @@ if (typeof window !== "undefined") {
     const has = tokenStorage.hasToken();
     if (!has && status === "authed") {
       closeAllOverlays();
+      useAnalysis.getState().clear();
+      useCoach.getState().reset();
       queryClient.clear();
       useAuth.setState({ status: "guest", email: null });
     } else if (has && status === "guest") {

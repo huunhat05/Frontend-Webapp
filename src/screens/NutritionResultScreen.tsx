@@ -7,8 +7,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import { NeuButton, NeuCard, NeuChip, NeuIconButton, NeuInsetShell, NeuSurface, NeuTextField } from "@/components/neu";
-import { Icon } from "@/components/icons/Icon";
+import { Icon, type IconName } from "@/components/icons/Icon";
 import { DesktopFrame } from "@/components/nav/MainShell";
 import { toast } from "@/components/Toast";
 import { SheetHandle, showSheet } from "@/components/overlay/overlay";
@@ -27,12 +28,13 @@ import {
   type MealScore,
   type MealType,
 } from "@/lib/api/models";
-import { invalidateNutrition, markQuotaExhausted, qk, queryClient } from "@/lib/query";
+import { invalidateNutrition } from "@/lib/query";
 import { parseApiDate, formatApiDate } from "@/lib/format";
 import { NeuDepth, NeuTones } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
 import { canGoBack } from "@/lib/navHistory";
 import { useBreakpoint } from "@/lib/useBreakpoint";
+import { useAnalysis } from "@/stores/analysis";
 import { useCapture } from "@/stores/capture";
 
 // ─── Màu cục bộ ──────────────────────────────────────────────────────────────
@@ -115,12 +117,18 @@ function friendlyErrorMessage(e: ApiError): string {
 export function NutritionResultScreen() {
   const router = useRouter();
   const { isDesktop } = useBreakpoint();
-  const blob = useCapture((s) => s.blob);
-  const url = useCapture((s) => s.url);
+  const capBlob = useCapture((s) => s.blob);
+  const capUrl = useCapture((s) => s.url);
+  const job = useAnalysis((s) => s.job);
+  // Ảnh mới chụp (capture) ưu tiên; không có thì là ảnh của job phân tích nền
+  // (user quay lại màn này từ pill / sau khi rời màn lúc đang phân tích).
+  const usingJob = !capBlob && job != null;
+  const blob = capBlob ?? job?.blob ?? null;
+  const url = capUrl ?? job?.url ?? null;
+  const status: Status = usingJob ? job.status : "input";
+  const error = usingJob ? job.error : null;
 
-  const [status, setStatus] = useState<Status>("input");
   const [note, setNote] = useState("");
-  const [error, setError] = useState<ApiError | null>(null);
   const [description, setDescription] = useState<string | null>(null);
   const [imageKey, setImageKey] = useState<string | null>(null);
   const [items, setItems] = useState<EditableItem[]>([]);
@@ -141,6 +149,32 @@ export function NutritionResultScreen() {
 
   const saved = useRef(false);
   const dateInput = useRef<HTMLInputElement>(null);
+  const paywallShownFor = useRef<number | null>(null);
+
+  // Kết quả job mới về → nạp vào state chỉnh sửa (một lần cho mỗi job).
+  const [appliedJob, setAppliedJob] = useState<number | null>(null);
+  if (usingJob && job.status === "success" && job.result && appliedJob !== job.id) {
+    const r = job.result;
+    setAppliedJob(job.id);
+    setDescription(r.description);
+    setImageKey(r.imageKey);
+    setItems(r.items.map(fromAnalysis));
+    setFlags(r.flags);
+    setComment(r.comment);
+    setScore(r.score);
+    setAiQuality(r.quality);
+    setMealType(r.mealType ?? job.mealType);
+  }
+
+  // Đang xem kết quả trên màn này → pill nền thôi nhắc; hết lượt → mở paywall.
+  useEffect(() => {
+    if (!usingJob || job.status === "analyzing") return;
+    useAnalysis.getState().markSeen();
+    if (job.error?.code === "ai_daily_limit_exceeded" && paywallShownFor.current !== job.id) {
+      paywallShownFor.current = job.id;
+      showPaywall("photoLimit", router.push);
+    }
+  }, [usingJob, job, router]);
 
   useEffect(() => () => scoreRunner.dispose(), [scoreRunner]);
 
@@ -149,10 +183,12 @@ export function NutritionResultScreen() {
     if (!blob && !saved.current) router.replace(Routes.mainCamera);
   }, [blob, router]);
 
-  // Lưu xong → rời màn → thu hồi ảnh.
+  // Lưu xong → rời màn → thu hồi ảnh (của capture và job nền).
   useEffect(
     () => () => {
-      if (saved.current) useCapture.getState().clearCapture();
+      if (!saved.current) return;
+      useCapture.getState().clearCapture();
+      useAnalysis.getState().clear();
     },
     [],
   );
@@ -179,49 +215,24 @@ export function NutritionResultScreen() {
 
   // ── Phân tích ảnh ──────────────────────────────────────────────────────────
 
-  const analyze = async () => {
-    if (!blob) return;
+  /** Bắt đầu phân tích nền (hoặc chạy lại job lỗi với cùng ảnh + ghi chú). */
+  const analyze = () => {
     (document.activeElement as HTMLElement | null)?.blur();
-    setStatus("analyzing");
-    setError(null);
-    try {
-      const result = await nutritionApi.analyzeImage(blob, { note, mealType });
-      // Cập nhật "còn x lượt" — chạy ngầm, không chờ.
-      queryClient.invalidateQueries({ queryKey: qk.entitlements });
-
-      if (!result.food) {
-        setStatus("noFood");
-        setDescription(result.description);
-        return;
-      }
-      setStatus("success");
-      setDescription(result.description);
-      setImageKey(result.imageKey);
-      setItems(result.items.map(fromAnalysis));
-      setFlags(result.flags);
-      setComment(result.comment);
-      setScore(result.score);
-      setAiQuality(result.quality);
-      setMealType(result.mealType ?? mealType);
-    } catch (e) {
-      if (e instanceof ApiError) {
-        setStatus("error");
-        setError(e);
-        if (e.code === "ai_daily_limit_exceeded") {
-          markQuotaExhausted("photo");
-          showPaywall("photoLimit", router.push);
-        }
-      } else {
-        setStatus("error");
-        setError(new ApiError("unknown_error", "Có lỗi xảy ra, vui lòng thử lại."));
-      }
+    if (usingJob) {
+      useAnalysis.getState().start({ blob: job.blob, url: job.url, note: job.note, mealType: job.mealType });
+    } else if (blob && url) {
+      useAnalysis.getState().start({ blob, url, note, mealType });
     }
   };
 
   const retake = () => {
+    if (usingJob) useAnalysis.getState().clear();
     if (canGoBack()) router.back();
     else router.replace(Routes.mainCamera);
   };
+
+  /** Rời màn khi đang phân tích — job vẫn chạy, pill báo khi xong. */
+  const leaveWhileAnalyzing = () => router.push(Routes.mainHome);
 
   // ── Chỉnh sửa danh sách món ────────────────────────────────────────────────
 
@@ -321,75 +332,69 @@ export function NutritionResultScreen() {
     </div>
   );
 
+  // Màn xác nhận ảnh + kết quả không thành (chưa có món để sửa) dùng bố cục ảnh lớn.
+  const reviewing = status !== "success";
+
+  const heroBadge: HeroBadge | null =
+    status === "noFood"
+      ? { text: "Không thấy món ăn", icon: "no_food_rounded", color: "#92400E", bg: "#FEF3C7" }
+      : status === "error"
+        ? { text: "Chưa phân tích được", icon: "error_outline_rounded", color: "#991B1B", bg: "#FEE2E2" }
+        : null;
+
   const body = (() => {
     switch (status) {
       case "input":
         return (
-          <NoteInput
-            note={note}
-            onNote={setNote}
-            onAnalyze={analyze}
-            onRetake={retake}
-          />
+          <>
+            <NoteInput note={note} onNote={setNote} onAnalyze={analyze} />
+            {isDesktop && (
+              <div style={{ marginTop: 22 }}>
+                <ReviewActions onAnalyze={analyze} onRetake={retake} />
+              </div>
+            )}
+          </>
         );
       case "analyzing":
-        return <Analyzing />;
-      case "error":
+        return <Analyzing onLeave={leaveWhileAnalyzing} />;
+      case "error": {
+        const limit = error?.code === "ai_daily_limit_exceeded";
+        const offline = error?.code === "network_error" || error?.code === "network_timeout";
         return (
-          <div className="flex justify-center">
-            <NeuCard tone={NeuTones.lavenderCard} padding="28px 20px 24px" className="w-full">
-              <div className="flex flex-col items-center">
-                <Icon name="error_outline_rounded" size={40} color="#B91C1C" />
-                <p
-                  className="whitespace-pre-line text-center font-inter text-[14px] font-medium"
-                  style={{ color: INK, marginTop: 14 }}
-                >
-                  {error ? friendlyErrorMessage(error) : "Có lỗi xảy ra, vui lòng thử lại."}
-                </p>
-                <div className="flex w-full" style={{ gap: 12, marginTop: 22 }}>
-                  <div className="min-w-0 flex-1">
-                    <NeuButton tone="secondaryButton" height={50} onClick={retake}>
-                      <ButtonLabel>Chụp lại</ButtonLabel>
-                    </NeuButton>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    {error?.code === "ai_daily_limit_exceeded" ? (
-                      <NeuButton tone="violetPink" height={50} onClick={() => showPaywall("photoLimit", router.push)}>
-                        <ButtonLabel>Nâng cấp Pro</ButtonLabel>
-                      </NeuButton>
-                    ) : (
-                      <NeuButton tone="violetPink" height={50} onClick={analyze}>
-                        <ButtonLabel>Thử lại</ButtonLabel>
-                      </NeuButton>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </NeuCard>
-          </div>
+          <OutcomeCard
+            tone="error"
+            icon={limit ? "hourglass_bottom_rounded" : offline ? "cloud_off_rounded" : "error_outline_rounded"}
+            title={limit ? "Hết lượt phân tích hôm nay" : offline ? "Mất kết nối" : "Phân tích chưa thành công"}
+            message={error ? friendlyErrorMessage(error) : "Có lỗi xảy ra, vui lòng thử lại."}
+            primary={
+              limit
+                ? { label: "Nâng cấp Pro", icon: "workspace_premium_rounded", onClick: () => showPaywall("photoLimit", router.push) }
+                : { label: "Thử lại", icon: "refresh_rounded", onClick: analyze }
+            }
+            secondary={{ label: "Chụp lại", icon: "photo_camera_rounded", onClick: retake }}
+          />
         );
+      }
       case "noFood":
         return (
-          <div className="flex justify-center">
-            <NeuCard tone={NeuTones.lavenderCard} padding="28px 20px 24px" className="w-full">
-              <div className="flex flex-col items-center">
-                <Icon name="no_food_rounded" size={40} color="#9CA3AF" />
-                <p className="font-inter text-[16px] font-bold" style={{ color: INK, marginTop: 14 }}>
-                  Không nhận diện được món ăn
-                </p>
-                {description && (
-                  <p className="text-center font-inter text-[13px]" style={{ color: MUTED, marginTop: 8 }}>
-                    {description}
-                  </p>
-                )}
-                <div className="w-full" style={{ marginTop: 22 }}>
-                  <NeuButton tone="violetPink" height={50} onClick={retake}>
-                    <ButtonLabel>Chụp lại</ButtonLabel>
-                  </NeuButton>
-                </div>
-              </div>
-            </NeuCard>
-          </div>
+          <OutcomeCard
+            tone="warn"
+            icon="no_food_rounded"
+            title="Không thấy món ăn trong ảnh"
+            message="AI chưa nhận ra đồ ăn hay thức uống nào. Hãy chụp lại, hoặc thêm ghi chú mô tả món rồi thử lại."
+            aiSaw={job?.result?.description || null}
+            tips
+            primary={{ label: "Chụp lại", icon: "photo_camera_rounded", onClick: retake }}
+            secondary={{
+              label: "Thêm ghi chú & thử lại",
+              icon: "edit_note_rounded",
+              onClick: () => {
+                useAnalysis.getState().restoreToCapture();
+                // Ô ghi chú render ở lượt sau → focus (cuộn tới + mở bàn phím).
+                requestAnimationFrame(() => document.getElementById("snaf-note")?.focus());
+              },
+            }}
+          />
         );
       case "success":
         return (
@@ -540,11 +545,53 @@ export function NutritionResultScreen() {
       {isDesktop ? (
         <div className="mx-auto flex h-dvh w-full" style={{ maxWidth: 1100, padding: "32px 32px 0", gap: 40 }}>
           <div className="shrink-0" style={{ width: 380 }}>
-            {headerPhoto(380)}
+            {reviewing ? <PhotoHero url={url} analyzing={status === "analyzing"} aspect="1 / 1" badge={heroBadge} /> : headerPhoto(380)}
           </div>
           <div className="min-w-0 flex-1 overflow-y-auto" style={{ paddingBottom: 32 }}>
             {body}
           </div>
+        </div>
+      ) : reviewing ? (
+        <div
+          className="min-h-dvh"
+          style={{
+            background: "linear-gradient(to bottom, #F6F1FD 0%, #FFFFFF 46%)",
+            padding: "0 20px",
+            paddingTop: "calc(14px + env(safe-area-inset-top))",
+            paddingBottom:
+              status === "input" ? "calc(108px + env(safe-area-inset-bottom))" : "calc(28px + env(safe-area-inset-bottom))",
+          }}
+        >
+          <ReviewHeader
+            onBack={status === "analyzing" ? leaveWhileAnalyzing : retake}
+            title={status === "input" || status === "analyzing" ? "Xác nhận ảnh" : "Kết quả phân tích"}
+            subtitle={
+              status === "input" || status === "analyzing"
+                ? "Kiểm tra ảnh rõ món ăn rồi bấm Phân tích"
+                : status === "noFood"
+                  ? "AI chưa tìm thấy món ăn"
+                  : "Có lỗi khi phân tích ảnh"
+            }
+          />
+          <div className="mx-auto" style={{ maxWidth: 440, marginTop: 16 }}>
+            <PhotoHero url={url} analyzing={status === "analyzing"} aspect="16 / 11" badge={heroBadge} />
+            <div style={{ height: 18 }} />
+            {body}
+          </div>
+          {status === "input" && (
+            <div
+              className="fixed inset-x-0 bottom-0 z-30"
+              style={{
+                padding: "14px 20px",
+                paddingBottom: "calc(14px + env(safe-area-inset-bottom))",
+                background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.94) 30%, #FFFFFF 100%)",
+              }}
+            >
+              <div className="mx-auto" style={{ maxWidth: 440 }}>
+                <ReviewActions onAnalyze={analyze} onRetake={retake} />
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div
@@ -582,80 +629,394 @@ function Label({ children }: { children: React.ReactNode }) {
   );
 }
 
-function NoteInput({
-  note,
-  onNote,
-  onAnalyze,
-  onRetake,
-}: {
-  note: string;
-  onNote: (v: string) => void;
-  onAnalyze: () => void;
-  onRetake: () => void;
-}) {
-  const noteLines = 3;
-  const shellHeight = 14 * 1.3 * noteLines + 28;
+/** Gợi ý chạm nhanh cho ghi chú — chạm lần nữa để bỏ. */
+const NOTE_HINTS = ["Ăn một nửa", "Phần lớn", "Ít đường", "Không đường", "Chiên/rán", "Thêm trứng"];
+
+function noteParts(note: string) {
+  return note
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+function toggleHint(note: string, hint: string): string {
+  const parts = noteParts(note);
+  const i = parts.findIndex((p) => p.toLowerCase() === hint.toLowerCase());
+  if (i >= 0) parts.splice(i, 1);
+  else parts.push(hint);
+  return parts.join(", ").slice(0, MAX_NOTE_LENGTH);
+}
+
+/** Header màn xác nhận ảnh (mobile): nút lùi = chụp lại. */
+function ReviewHeader({ onBack, title, subtitle }: { onBack: () => void; title: string; subtitle: string }) {
   return (
-    <div>
-      <style>{".snaf-note::placeholder{color:#B8BEC8;opacity:1}"}</style>
-      <Label>Ghi chú cho AI (không bắt buộc)</Label>
-      <div style={{ height: 8 }} />
-      <NeuInsetShell main height={shellHeight} radius={20} padding="14px 16px">
-        <textarea
-          value={note}
-          onChange={(e) => onNote(e.target.value)}
-          onKeyDown={(e) => {
-            // textInputAction: done → Enter gửi phân tích (Shift+Enter xuống dòng).
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              onAnalyze();
-            }
-          }}
-          rows={noteLines}
-          maxLength={MAX_NOTE_LENGTH}
-          aria-label="Ghi chú cho AI"
-          placeholder="VD: tô đặc biệt thêm bò viên, ăn một nửa, trà sữa 50% đường..."
-          className="snaf-note block h-full w-full resize-none bg-transparent font-inter text-[14px] outline-none"
-          style={{ lineHeight: 1.3, color: INK, caretColor: "#7B5EA7" }}
-        />
-      </NeuInsetShell>
-      <div className="flex items-start" style={{ gap: 12, marginTop: 8 }}>
-        <p className="min-w-0 flex-1 font-inter text-[12px]" style={{ color: MUTED }}>
-          Ghi thêm những gì ảnh không thể hiện: khẩu phần, cách chế biến, lượng đường, nguyên liệu bị che...
+    <div className="flex items-center" style={{ gap: 12 }}>
+      <NeuIconButton size={44} label="Quay lại" onClick={onBack}>
+        <Icon name="arrow_back_rounded" size={22} color={INK} />
+      </NeuIconButton>
+      <div className="min-w-0 flex-1">
+        <h1 className="font-baloo text-[20px] font-bold leading-tight" style={{ color: INK }}>
+          {title}
+        </h1>
+        <p className="font-inter text-[12px]" style={{ color: MUTED }}>
+          {subtitle}
         </p>
-        <span className="font-inter text-[11px]" style={{ color: MUTED }}>
-          {Array.from(note).length}/{MAX_NOTE_LENGTH}
-        </span>
-      </div>
-      <div className="flex" style={{ gap: 12, marginTop: 22 }}>
-        <div className="min-w-0" style={{ flex: 2 }}>
-          <NeuButton tone="secondaryButton" height={52} onClick={onRetake}>
-            <ButtonLabel>Chụp lại</ButtonLabel>
-          </NeuButton>
-        </div>
-        <div className="min-w-0" style={{ flex: 3 }}>
-          <NeuButton tone="violetPink" height={52} onClick={onAnalyze}>
-            <ButtonLabel>Phân tích</ButtonLabel>
-          </NeuButton>
-        </div>
       </div>
     </div>
   );
 }
 
-function Analyzing() {
+/** Ảnh lớn có viền gradient; khi phân tích: phủ mờ + vệt quét sáng chạy dọc. */
+interface HeroBadge {
+  text: string;
+  icon: IconName;
+  color: string;
+  bg: string;
+}
+
+function PhotoHero({
+  url,
+  analyzing,
+  aspect,
+  badge,
+}: {
+  url: string;
+  analyzing: boolean;
+  aspect: string;
+  badge?: HeroBadge | null;
+}) {
   return (
-    <div className="flex flex-col items-center" style={{ padding: "40px 0" }} role="status" aria-live="polite">
-      <div className="flex items-center justify-center rounded-full" style={{ width: 72, height: 72, background: PURPLE_GRADIENT }}>
-        <Ring size={32} color="#fff" stroke={3} />
+    <div
+      className="relative w-full"
+      style={{
+        aspectRatio: aspect,
+        padding: 3,
+        borderRadius: 28,
+        background: CARD_GRADIENT,
+        boxShadow: "-6px -6px 14px rgba(255,255,255,0.9), 8px 10px 22px rgba(124,58,237,0.18)",
+      }}
+    >
+      <div className="relative h-full w-full overflow-hidden" style={{ borderRadius: 25, background: "#EDE7F6" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt="Ảnh món ăn" className="h-full w-full object-cover" />
+        {badge && (
+          <span
+            className="absolute inline-flex items-center font-inter text-[12px] font-bold"
+            style={{
+              left: 12,
+              top: 12,
+              gap: 5,
+              padding: "6px 11px",
+              borderRadius: 999,
+              background: badge.bg,
+              color: badge.color,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
+            }}
+          >
+            <Icon name={badge.icon} size={15} color={badge.color} />
+            {badge.text}
+          </span>
+        )}
+        {analyzing && (
+          <>
+            <div className="absolute inset-0" style={{ background: "rgba(43,36,64,0.28)" }} />
+            <motion.div
+              aria-hidden
+              className="absolute inset-x-0"
+              style={{
+                height: "38%",
+                background: "linear-gradient(to bottom, rgba(167,139,250,0) 0%, rgba(196,181,253,0.5) 100%)",
+                borderBottom: "2px solid rgba(255,255,255,0.95)",
+                boxShadow: "0 10px 18px -6px rgba(196,181,253,0.9)",
+              }}
+              initial={{ top: "-38%" }}
+              animate={{ top: "100%" }}
+              transition={{ duration: 1.8, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.2 }}
+            />
+            <div className="absolute inset-x-0 bottom-3.5 flex justify-center">
+              <span
+                className="inline-flex items-center font-inter text-[12.5px] font-semibold"
+                style={{ gap: 8, padding: "7px 14px", borderRadius: 999, background: "rgba(255,255,255,0.92)", color: "#5826A8" }}
+              >
+                <Ring size={14} color="#7C3AED" stroke={2} />
+                AI đang phân tích
+              </span>
+            </div>
+          </>
+        )}
       </div>
-      <p className="font-inter text-[15px] font-semibold" style={{ color: INK, marginTop: 18 }}>
-        AI đang phân tích món ăn...
-      </p>
-      <p className="font-inter text-[13px]" style={{ color: MUTED, marginTop: 6 }}>
-        Việc này có thể mất 5-15 giây.
-      </p>
     </div>
+  );
+}
+
+function NoteInput({ note, onNote, onAnalyze }: { note: string; onNote: (v: string) => void; onAnalyze: () => void }) {
+  const noteLines = 3;
+  const shellHeight = 14 * 1.35 * noteLines + 40;
+  const picked = new Set(noteParts(note).map((p) => p.toLowerCase()));
+  const length = Array.from(note).length;
+  return (
+    <NeuCard tone={NeuTones.lavenderCard} radius={24} padding="16px 16px 18px">
+      <style>{".snaf-note::placeholder{color:#A9A3B8;opacity:1}"}</style>
+      <div className="flex items-center" style={{ gap: 10 }}>
+        <div className="flex shrink-0 items-center justify-center rounded-full" style={{ width: 34, height: 34, background: PURPLE_GRADIENT }}>
+          <Icon name="edit_note_rounded" size={20} color="#fff" />
+        </div>
+        <label htmlFor="snaf-note" className="min-w-0 flex-1 font-inter text-[15px] font-bold" style={{ color: INK }}>
+          Ghi chú cho AI
+        </label>
+        <span
+          className="font-inter text-[11px] font-semibold"
+          style={{ color: "#7C6F99", padding: "3px 9px", borderRadius: 999, background: "#E9E1F7" }}
+        >
+          Không bắt buộc
+        </span>
+      </div>
+      <p className="font-inter text-[12.5px] leading-[1.45]" style={{ color: MUTED, marginTop: 8 }}>
+        Ghi những gì ảnh không thể hiện: khẩu phần, cách chế biến, lượng đường, nguyên liệu bị che…
+      </p>
+
+      <div className="flex flex-wrap" style={{ gap: 8, marginTop: 12 }} role="group" aria-label="Gợi ý ghi chú">
+        {NOTE_HINTS.map((hint) => {
+          const on = picked.has(hint.toLowerCase());
+          return (
+            <NeuChip key={hint} selected={on} padding="7px 12px" onClick={() => onNote(toggleHint(note, hint))} label={hint}>
+              <span
+                className="inline-flex items-center font-inter text-[12.5px] font-semibold"
+                style={{ gap: 4, color: on ? "#3B1F73" : "#4B4560" }}
+              >
+                <Icon name={on ? "check_rounded" : "add_rounded"} size={14} color={on ? "#5826A8" : "#8B7FA8"} />
+                {hint}
+              </span>
+            </NeuChip>
+          );
+        })}
+      </div>
+
+      <div className="relative" style={{ marginTop: 14 }}>
+        <NeuInsetShell main height={shellHeight} radius={18} padding="12px 14px 26px">
+          <textarea
+            id="snaf-note"
+            value={note}
+            onChange={(e) => onNote(e.target.value)}
+            onKeyDown={(e) => {
+              // textInputAction: done → Enter gửi phân tích (Shift+Enter xuống dòng).
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                onAnalyze();
+              }
+            }}
+            rows={noteLines}
+            maxLength={MAX_NOTE_LENGTH}
+            enterKeyHint="go"
+            placeholder="VD: tô đặc biệt thêm bò viên, ăn một nửa, trà sữa 50% đường…"
+            className="snaf-note block h-full w-full resize-none bg-transparent font-inter text-[14px] outline-none"
+            style={{ lineHeight: 1.35, color: INK, caretColor: "#7B5EA7" }}
+          />
+        </NeuInsetShell>
+        <span
+          className="pointer-events-none absolute font-inter text-[11px]"
+          style={{ right: 14, bottom: 9, color: length >= MAX_NOTE_LENGTH ? "#B91C1C" : "#9A93AB" }}
+        >
+          {length}/{MAX_NOTE_LENGTH}
+        </span>
+      </div>
+    </NeuCard>
+  );
+}
+
+interface OutcomeAction {
+  label: string;
+  icon: IconName;
+  onClick: () => void;
+}
+
+const PHOTO_TIPS = [
+  "Chụp gần, món ăn chiếm phần lớn khung hình",
+  "Đủ sáng, tránh ngược sáng và bóng che",
+  "Chụp chếch từ trên xuống để thấy rõ cả đĩa",
+];
+
+const OUTCOME_ACCENT = {
+  warn: { fg: "#B45309", bg: "linear-gradient(to bottom right, #FDE68A, #F59E0B)" },
+  error: { fg: "#B91C1C", bg: "linear-gradient(to bottom right, #FCA5A5, #EF4444)" },
+};
+
+/** Kết quả không thành (không thấy món / lỗi): lý do + mẹo + hành động tiếp. */
+function OutcomeCard({
+  tone,
+  icon,
+  title,
+  message,
+  aiSaw,
+  tips,
+  primary,
+  secondary,
+}: {
+  tone: "warn" | "error";
+  icon: IconName;
+  title: string;
+  message: string;
+  aiSaw?: string | null;
+  tips?: boolean;
+  primary: OutcomeAction;
+  secondary: OutcomeAction;
+}) {
+  const accent = OUTCOME_ACCENT[tone];
+  return (
+    <NeuCard tone={NeuTones.lavenderCard} radius={24} padding="18px">
+      <div className="flex items-start" style={{ gap: 12 }} role="status">
+        <div className="flex shrink-0 items-center justify-center rounded-full" style={{ width: 44, height: 44, background: accent.bg }}>
+          <Icon name={icon} size={24} color="#fff" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-inter text-[16px] font-bold leading-snug" style={{ color: INK }}>
+            {title}
+          </p>
+          <p className="whitespace-pre-line font-inter text-[13px] leading-[1.5]" style={{ color: MUTED, marginTop: 4 }}>
+            {message}
+          </p>
+        </div>
+      </div>
+
+      {aiSaw && (
+        <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 14, background: "#FFFFFF", borderLeft: `3px solid ${accent.fg}` }}>
+          <p className="font-inter text-[11px] font-bold" style={{ color: accent.fg, letterSpacing: 0.3 }}>
+            AI THẤY TRONG ẢNH
+          </p>
+          <p className="font-inter text-[13px] leading-[1.45]" style={{ color: "#3F3A52", marginTop: 3 }}>
+            {aiSaw}
+          </p>
+        </div>
+      )}
+
+      {tips && (
+        <div style={{ marginTop: 14 }}>
+          <p className="font-inter text-[12px] font-bold" style={{ color: MUTED, letterSpacing: 0.2 }}>
+            MẸO CHỤP ĐỂ AI NHẬN RA MÓN
+          </p>
+          <ul className="flex flex-col" style={{ gap: 8, marginTop: 8 }}>
+            {PHOTO_TIPS.map((t) => (
+              <li key={t} className="flex items-start" style={{ gap: 8 }}>
+                <span className="flex shrink-0" style={{ marginTop: 1 }}>
+                  <Icon name="check_circle_rounded" size={17} color="#8B5CF6" />
+                </span>
+                <span className="font-inter text-[13px] leading-[1.4]" style={{ color: "#3F3A52" }}>
+                  {t}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="flex flex-col" style={{ gap: 10, marginTop: 18 }}>
+        <NeuButton tone="violetPink" height={50} onClick={primary.onClick}>
+          <span className="inline-flex min-w-0 items-center" style={{ gap: 6 }}>
+            <Icon name={primary.icon} size={20} color="#fff" />
+            <ButtonLabel>{primary.label}</ButtonLabel>
+          </span>
+        </NeuButton>
+        <NeuButton tone="secondaryButton" height={48} depth={NeuDepth.m} onClick={secondary.onClick}>
+          <span className="inline-flex min-w-0 items-center" style={{ gap: 6 }}>
+            <Icon name={secondary.icon} size={19} color="#5826A8" />
+            <span className="min-w-0 truncate font-baloo text-[15px] font-bold">{secondary.label}</span>
+          </span>
+        </NeuButton>
+      </div>
+    </NeuCard>
+  );
+}
+
+/** Nút Chụp lại + Phân tích. */
+function ReviewActions({ onAnalyze, onRetake }: { onAnalyze: () => void; onRetake: () => void }) {
+  return (
+    <div className="flex" style={{ gap: 12 }}>
+      <div className="min-w-0" style={{ flex: 2 }}>
+        <NeuButton tone="secondaryButton" height={52} onClick={onRetake}>
+          <span className="inline-flex min-w-0 items-center" style={{ gap: 6 }}>
+            <Icon name="photo_camera_rounded" size={20} color="#5826A8" />
+            <ButtonLabel>Chụp lại</ButtonLabel>
+          </span>
+        </NeuButton>
+      </div>
+      <div className="min-w-0" style={{ flex: 3 }}>
+        <NeuButton tone="violetPink" height={52} onClick={onAnalyze}>
+          <span className="inline-flex min-w-0 items-center" style={{ gap: 6 }}>
+            <Icon name="auto_awesome_rounded" size={20} color="#fff" />
+            <ButtonLabel>Phân tích</ButtonLabel>
+          </span>
+        </NeuButton>
+      </div>
+    </div>
+  );
+}
+
+const ANALYZE_STEPS = [
+  { at: 0, text: "Nhận diện món ăn trong ảnh" },
+  { at: 3500, text: "Ước lượng khẩu phần" },
+  { at: 7500, text: "Tính calo & chấm điểm bữa ăn" },
+];
+
+/** Các bước phân tích — ước theo thời gian (API không báo tiến độ thật). */
+function Analyzing({ onLeave }: { onLeave: () => void }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const t0 = Date.now();
+    const id = setInterval(() => setElapsed(Date.now() - t0), 250);
+    return () => clearInterval(id);
+  }, []);
+  const current = ANALYZE_STEPS.reduce((c, step, i) => (elapsed >= step.at ? i : c), 0);
+  return (
+    <NeuCard tone={NeuTones.lavenderCard} radius={24} padding="18px 18px 16px">
+      <div role="status" aria-live="polite">
+        <p className="font-inter text-[15px] font-bold" style={{ color: INK }}>
+          AI đang phân tích món ăn…
+        </p>
+        <p className="font-inter text-[12.5px]" style={{ color: MUTED, marginTop: 4 }}>
+          Thường mất 5–15 giây.
+        </p>
+      </div>
+      <ol style={{ marginTop: 14 }} className="flex flex-col" aria-hidden>
+        {ANALYZE_STEPS.map((step, i) => {
+          const done = i < current;
+          const active = i === current;
+          return (
+            <li key={step.text} className="flex items-center" style={{ gap: 12, padding: "7px 0", opacity: done || active ? 1 : 0.45 }}>
+              <span
+                className="flex shrink-0 items-center justify-center rounded-full"
+                style={{ width: 26, height: 26, background: done ? GREEN_GRADIENT : active ? PURPLE_GRADIENT : "#E4DDF0" }}
+              >
+                {done ? (
+                  <Icon name="check_rounded" size={16} color="#fff" />
+                ) : active ? (
+                  <Ring size={13} color="#fff" stroke={2} />
+                ) : (
+                  <span className="font-inter text-[11px] font-bold" style={{ color: "#8B7FA8" }}>
+                    {i + 1}
+                  </span>
+                )}
+              </span>
+              <span className="font-inter text-[14px]" style={{ color: INK, fontWeight: active ? 700 : 500 }}>
+                {step.text}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="flex items-start" style={{ gap: 10, marginTop: 12, padding: "10px 12px", borderRadius: 14, background: "#FFFFFF" }}>
+        <span className="flex shrink-0" style={{ marginTop: 1 }}>
+          <Icon name="info_outline_rounded" size={17} color="#7C3AED" />
+        </span>
+        <p className="font-inter text-[12.5px] leading-[1.45]" style={{ color: "#4B4560" }}>
+          Bạn có thể rời màn này — AI vẫn chạy nền và báo khi xong.
+        </p>
+      </div>
+      <div style={{ marginTop: 14 }}>
+        <NeuButton tone="secondaryButton" height={46} depth={NeuDepth.m} onClick={onLeave}>
+          <span className="font-baloo text-[15px] font-bold">Về trang chủ</span>
+        </NeuButton>
+      </div>
+    </NeuCard>
   );
 }
 
