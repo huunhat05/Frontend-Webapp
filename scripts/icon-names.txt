@@ -36,6 +36,7 @@ copy_rounded
 delete_outline_rounded
 dinner_dining_outlined
 directions_run_rounded
+download_rounded
 eco_rounded
 edit_note_rounded
 edit_outlined
@@ -103,3 +104,4 @@ wb_sunny_rounded
 wb_twilight_rounded
 whatshot_rounded
 workspace_premium_rounded
+

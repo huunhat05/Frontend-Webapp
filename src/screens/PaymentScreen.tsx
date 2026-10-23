@@ -30,6 +30,7 @@ import { NeuDepth, NeuTones } from "@/lib/neu";
 import { qk, queryClient } from "@/lib/query";
 import { Routes } from "@/lib/routes";
 import { useBreakpoint } from "@/lib/useBreakpoint";
+import { canExportQr, renderQrPng, saveQrImage } from "@/lib/qrExport";
 
 /** Quá hạn theo đồng hồ máy vẫn tiếp tục hỏi server (nguồn sự thật) trong khoảng này. */
 const OVERDUE_GRACE_MS = 2 * 60 * 1000;
@@ -82,7 +83,11 @@ function PaymentView({ session: s }: { session: CheckoutSession }) {
   const [leftMs, setLeftMs] = useState(() => Math.max(0, localDeadline(s).getTime() - Date.now()));
   const [overdue, setOverdue] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [savingQr, setSavingQr] = useState(false);
   const [, rerender] = useState(0);
+  // Ảnh QR vẽ sẵn lúc mở màn: iOS chỉ cho mở bảng chia sẻ ngay trong lượt bấm,
+  // vẽ xong mới share thì có thể đã mất "user activation".
+  const qrPng = useRef<Promise<Blob> | null>(null);
   const f = useRef<Flags>({
     paid: false,
     checking: false,
@@ -231,6 +236,32 @@ function PaymentView({ session: s }: { session: CheckoutSession }) {
     }
   }
 
+  function qrBlob() {
+    if (!qrPng.current) {
+      const p = renderQrPng(s);
+      qrPng.current = p;
+      p.catch(() => {
+        if (qrPng.current === p) qrPng.current = null; // lần bấm sau vẽ lại
+      });
+    }
+    return qrPng.current;
+  }
+
+  /** Tải ảnh QR + thông tin chuyển khoản về máy để chọn trong app ngân hàng. */
+  async function saveQr() {
+    if (savingQr) return;
+    setSavingQr(true);
+    try {
+      const result = await saveQrImage(await qrBlob(), `snaf-qr-${s.id}.png`);
+      if (result === "saved") toast.success("Đã tải mã QR về máy");
+      else if (result === "shared") toast.success("Đã lưu mã QR");
+    } catch {
+      toast.error("Không tải được mã QR, vui lòng chụp màn hình.");
+    } finally {
+      if (!f.current.unmounted) setSavingQr(false);
+    }
+  }
+
   function openGateway() {
     if (!s.redirectUrl) return;
     // "noopener" làm window.open luôn trả null → tự cắt opener thay vào đó.
@@ -260,6 +291,7 @@ function PaymentView({ session: s }: { session: CheckoutSession }) {
     startTimers();
     // Vừa khôi phục sau reload: biết ngay đơn còn sống hay đã xong.
     latest.current.checkStatus(false);
+    if (PAYMENT_METHOD[s.method].showsQr && canExportQr(s)) qrBlob();
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
       stopTimers();
@@ -304,6 +336,21 @@ function PaymentView({ session: s }: { session: CheckoutSession }) {
               Snaf Pro · {BILLING[s.cycle].label}
             </div>
             <div className="mt-3.5 flex justify-center">{pill}</div>
+            {canExportQr(s) && (
+              <div className="mt-4">
+                <NeuButton
+                  onClick={savingQr ? undefined : saveQr}
+                  loading={savingQr}
+                  tone="secondaryButton"
+                  height={48}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Icon name="download_rounded" size={20} color={ProColors.violet} />
+                    <span className="font-baloo text-[16px] font-bold">Tải mã QR về máy</span>
+                  </span>
+                </NeuButton>
+              </div>
+            )}
           </NeuCard>
         ) : (
           <NeuCard radius={28} padding={24}>
@@ -493,8 +540,10 @@ function SidePanel({
             <ProSectionTitle>Cách thanh toán</ProSectionTitle>
             <Steps
               steps={[
-                onPhone ? "Chụp màn hình mã QR, hoặc sao chép số tài khoản ở trên" : "Mở app ngân hàng hoặc ví trên điện thoại",
-                onPhone ? "Mở app ngân hàng → Quét QR → chọn ảnh vừa chụp" : "Chọn Quét QR và quét mã bên cạnh",
+                onPhone
+                  ? 'Bấm "Tải mã QR về máy" (hoặc chụp màn hình), hoặc sao chép số tài khoản ở trên'
+                  : "Mở app ngân hàng hoặc ví trên điện thoại",
+                onPhone ? "Mở app ngân hàng → Quét QR → chọn ảnh mã QR vừa lưu" : "Chọn Quét QR và quét mã bên cạnh",
                 "Kiểm tra số tiền, nội dung rồi xác nhận",
               ]}
             />
