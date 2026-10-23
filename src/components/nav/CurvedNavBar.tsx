@@ -4,7 +4,7 @@
 // thanh bo góc 20 với rãnh cong trượt theo tab đang chọn, icon active nổi lên
 // trong rãnh với vòng trắng; FAB camera clay tím luôn ở giữa.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent } from "motion/react";
 import { NeuIconButton } from "@/components/neu";
 import { Icon } from "@/components/icons/Icon";
@@ -23,6 +23,8 @@ const NOTCH_W = 60;
 const NOTCH_D = 24;
 const RADIUS = 20;
 const SHOULDER = 14;
+const NOTCH_DURATION = 0.24;
+const ICON_DURATION = 0.22;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -55,6 +57,7 @@ function barPath(w: number, h: number, notchCenterX: number, showNotch: boolean)
 
 export function CurvedNavBar({ currentIndex, onTap }: { currentIndex: number; onTap: (slot: number) => void }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
   const [w, setW] = useState(0);
   useLayoutEffect(() => {
     const el = wrap.current;
@@ -68,29 +71,33 @@ export function CurvedNavBar({ currentIndex, onTap }: { currentIndex: number; on
   const track = w - SIDE_PAD * 2;
   const cx = (slot: number) => SIDE_PAD + (track * (slot + 0.5)) / 5;
 
-  // Rãnh trượt mượt giữa các tab (290ms easeOut như bản Flutter).
+  // Rãnh trượt giữa các tab. Ghi thẳng thuộc tính `d` của path mỗi khung —
+  // không setState (tránh render lại cả thanh ~17 lần/lần chuyển tab).
   const notchX = useMotionValue(0);
-  const [path, setPath] = useState("");
   const showNotch = currentIndex !== 2;
-  useMotionValueEvent(notchX, "change", (x) => setPath(barPath(w, BAR_H, x, showNotch)));
+  const drawPath = (x: number) => pathRef.current?.setAttribute("d", barPath(w, BAR_H, x, showNotch));
+  useMotionValueEvent(notchX, "change", drawPath);
   const first = useRef(true);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!w) return;
     const target = cx(currentIndex);
     if (first.current) {
       first.current = false;
       notchX.set(target);
-      setPath(barPath(w, BAR_H, target, showNotch));
+      drawPath(target);
       return;
     }
-    setPath(barPath(w, BAR_H, notchX.get(), showNotch));
-    const ctrl = animate(notchX, target, { duration: 0.29, ease: "easeOut" });
+    drawPath(notchX.get());
+    const ctrl = animate(notchX, target, { duration: NOTCH_DURATION, ease: "easeOut" });
     return () => ctrl.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentIndex, w, showNotch]);
 
   const totalH = BAR_H + EXTRA_H + DEPTH;
   const fabLedge = clayLedge(FAB_DEPTH);
+  // Ô icon cố định ACTIVE×ACTIVE; tab thường chỉ hạ xuống + thu nhỏ (transform).
+  const restBottom = DEPTH + (BAR_H - INACTIVE) / 2 + INACTIVE / 2 - ACTIVE / 2;
+  const raise = BAR_H - ACTIVE / 2 - 4 - (BAR_H - INACTIVE) / 2 - INACTIVE / 2 + ACTIVE / 2;
 
   return (
     <nav
@@ -99,26 +106,31 @@ export function CurvedNavBar({ currentIndex, onTap }: { currentIndex: number; on
       style={{ padding: "0 12px calc(10px + env(safe-area-inset-bottom))", pointerEvents: "none" }}
     >
       <div ref={wrap} className="relative" style={{ height: totalH }}>
+        {/* Bóng neumorphism: lớp tĩnh (box-shadow không đổi → trình duyệt vẽ một
+            lần rồi giữ), thay cho filter drop-shadow phải tính lại mỗi khung khi
+            path đổi. Nền trong suốt → chỗ rãnh vẫn hở. */}
         {w > 0 && (
-          <svg
+          <div
             aria-hidden
             className="absolute left-0"
-            width={w}
-            height={BAR_H}
             style={{
               bottom: DEPTH,
-              overflow: "visible",
-              filter: `drop-shadow(-${DEPTH}px -${DEPTH}px 10px rgba(255,255,255,0.8)) drop-shadow(${DEPTH}px ${DEPTH}px 10px rgba(207,202,217,0.55))`,
+              width: w,
+              height: BAR_H,
+              borderRadius: RADIUS,
+              boxShadow: `-${DEPTH}px -${DEPTH}px 14px rgba(255,255,255,0.8), ${DEPTH}px ${DEPTH}px 14px rgba(207,202,217,0.55)`,
             }}
-          >
-            <path d={path} fill="#F4F2F8" />
+          />
+        )}
+        {w > 0 && (
+          <svg aria-hidden className="absolute left-0" width={w} height={BAR_H} style={{ bottom: DEPTH, overflow: "visible" }}>
+            <path ref={pathRef} fill="#F4F2F8" />
           </svg>
         )}
 
         {w > 0 &&
           [0, 1, 3, 4].map((slot) => {
             const active = slot === currentIndex;
-            const size = active ? ACTIVE : INACTIVE;
             const SlotIcon = NAV_SLOT_ICONS[slot as 0 | 1 | 3 | 4];
             return (
               <motion.button
@@ -129,30 +141,34 @@ export function CurvedNavBar({ currentIndex, onTap }: { currentIndex: number; on
                 onClick={() => onTap(slot)}
                 className="absolute flex items-center justify-center"
                 initial={false}
-                animate={{
-                  left: cx(slot) - size / 2,
-                  bottom: DEPTH + (active ? BAR_H - ACTIVE / 2 - 4 : (BAR_H - INACTIVE) / 2),
-                  width: size,
-                  height: size,
-                  padding: active ? 4 : 0,
-                }}
-                transition={{ duration: 0.26, ease: "easeOut" }}
+                animate={{ y: active ? -raise : 0 }}
+                transition={{ duration: ICON_DURATION, ease: "easeOut" }}
                 style={{
+                  left: cx(slot) - ACTIVE / 2,
+                  bottom: restBottom,
+                  width: ACTIVE,
+                  height: ACTIVE,
                   pointerEvents: "auto",
                   cursor: "pointer",
                   borderRadius: 999,
-                  background: active ? "#FFFFFF" : "transparent",
-                  border: active ? "1px solid #E6E0F0" : "1px solid transparent",
-                  boxShadow: active ? "0 4px 12px rgba(98,51,196,0.2)" : "none",
                 }}
               >
+                {/* Vòng trắng của tab đang chọn: chỉ opacity + scale. */}
                 <motion.span
-                  className="flex h-full w-full"
+                  aria-hidden
+                  className="absolute inset-0 rounded-full"
                   initial={false}
-                  animate={{ opacity: active ? 1 : 0.65 }}
-                  transition={{ duration: 0.2 }}
+                  animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.7 }}
+                  transition={{ duration: ICON_DURATION, ease: "easeOut" }}
+                  style={{ background: "#FFFFFF", border: "1px solid #E6E0F0", boxShadow: "0 4px 12px rgba(98,51,196,0.2)" }}
+                />
+                <motion.span
+                  className="relative flex"
+                  initial={false}
+                  animate={{ opacity: active ? 1 : 0.65, scale: active ? 1 : INACTIVE / (ACTIVE - 10) }}
+                  transition={{ duration: ICON_DURATION, ease: "easeOut" }}
                 >
-                  <SlotIcon size={active ? ACTIVE - 10 : INACTIVE} />
+                  <SlotIcon size={ACTIVE - 10} />
                 </motion.span>
               </motion.button>
             );
@@ -168,7 +184,7 @@ export function CurvedNavBar({ currentIndex, onTap }: { currentIndex: number; on
             }}
             initial={false}
             animate={{ scale: currentIndex === 2 ? 1.08 : 1 }}
-            transition={{ duration: 0.26, ease: "easeOut" }}
+            transition={{ duration: ICON_DURATION, ease: "easeOut" }}
           >
             <NeuIconButton size={FAB} tone="violet" depth={FAB_DEPTH} label="Chụp món ăn" onClick={() => onTap(2)}>
               <Icon name="add_rounded" size={34} />

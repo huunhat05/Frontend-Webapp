@@ -5,9 +5,12 @@
 // DesktopFrame dùng cho trang con ngoài tab (camera, kết quả, Pro, sửa hồ sơ):
 // mobile không có nav; màn rộng vẫn có sidebar.
 
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { NAV_ROUTES, Routes } from "@/lib/routes";
+import { prefetchTabData } from "@/lib/query";
+import { useCoach } from "@/stores/coach";
 import { CurvedNavBar } from "./CurvedNavBar";
 import { SideNavBar } from "./SideNavBar";
 
@@ -25,7 +28,19 @@ export function MainShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const { isWide, isDesktop, width } = useBreakpoint();
-  const current = navIndexOf(path);
+  const routeIndex = navIndexOf(path);
+  // Tab vừa chạm: nav bar đổi ngay, không chờ route mới tải xong. Hết hiệu
+  // lực khi pathname đổi (route đã tới) — so theo path lúc chạm.
+  const [pending, setPending] = useState<{ index: number; from: string } | null>(null);
+  const current = pending && pending.from === path ? pending.index : routeIndex;
+
+  // Tải sẵn payload route + dữ liệu các tab (kể cả lịch sử AI Coach) để
+  // chuyển tab không phải chờ mạng.
+  useEffect(() => {
+    for (const r of NAV_ROUTES) if (r !== Routes.mainCamera) router.prefetch(r);
+    prefetchTabData();
+    useCoach.getState().preload();
+  }, [router]);
 
   const onTap = (i: number) => {
     if (i === 2) {
@@ -36,6 +51,7 @@ export function MainShell({ children }: { children: React.ReactNode }) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    setPending({ index: i, from: path });
     router.push(NAV_ROUTES[i]);
   };
 

@@ -10,6 +10,8 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
+      // Giữ cache lâu (mặc định 5 phút) để quay lại tab cũ có dữ liệu ngay.
+      gcTime: 30 * 60_000,
       retry: 1,
       refetchOnWindowFocus: false,
     },
@@ -50,6 +52,15 @@ export const useNutritionDay = (date: Date) =>
 
 export const useNutritionMonth = (month: Date) =>
   useQuery({ queryKey: qk.month(month), queryFn: () => nutritionApi.month(month), placeholderData: (prev) => prev });
+
+/** Tải sẵn dữ liệu các tab chính (gọi khi vào khung tab) — lần đầu mở tab không phải chờ mạng. */
+export function prefetchTabData() {
+  const today = new Date();
+  void queryClient.prefetchQuery({ queryKey: qk.home, queryFn: () => homeApi.summary(today) });
+  void queryClient.prefetchQuery({ queryKey: qk.profile, queryFn: profileApi.get });
+  void queryClient.prefetchQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements });
+  void queryClient.prefetchQuery({ queryKey: qk.day(today), queryFn: () => nutritionApi.day(today) });
+}
 
 /** Sau khi thêm/sửa/xoá bữa ăn: làm mới ngày đó, tháng, home và quota. */
 export function invalidateNutrition(date?: Date) {

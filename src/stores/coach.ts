@@ -29,6 +29,12 @@ interface CoachState {
 
   /** Tải trang tin mới nhất (hiện loading) — như build() của notifier. */
   load: () => Promise<void>;
+  /** Vào lại tab: đã có lịch sử thì giữ nguyên trên màn và tải mới ngầm; chưa có thì load(). */
+  refresh: () => Promise<void>;
+  /** Xoá sạch (đăng xuất) để tài khoản sau không thấy chat của tài khoản trước. */
+  reset: () => void;
+  /** Tải trước ngầm (khung tab vừa mở): chỉ khi chưa có dữ liệu và chưa có lượt tải nào đang chạy. */
+  preload: () => void;
   /** Tải thêm tin cũ hơn (cuộn lên) — prepend vào đầu danh sách. */
   loadMore: () => Promise<void>;
   /** Trả về true nếu bị chặn vì hết lượt hôm nay (UI mở paywall). */
@@ -43,6 +49,7 @@ let localIdSeq = 0;
 const nextLocalId = () => `local-${Date.now()}-${localIdSeq++}`;
 /** Chống kết quả load() cũ ghi đè load() mới hơn. */
 let loadGen = 0;
+let loadInFlight = false;
 
 export const useCoach = create<CoachState>((set, get) => ({
   status: "loading",
@@ -67,6 +74,7 @@ export const useCoach = create<CoachState>((set, get) => ({
       sending: false,
       lastReply: "",
     });
+    loadInFlight = true;
     try {
       const page = await coachApi.messages(undefined, PAGE_LIMIT);
       if (gen !== loadGen) return;
@@ -81,7 +89,27 @@ export const useCoach = create<CoachState>((set, get) => ({
     } catch (e) {
       if (gen !== loadGen) return;
       set({ status: "error", error: errorMessage(e, "Không tải được lịch sử trò chuyện.") });
+    } finally {
+      if (gen === loadGen) loadInFlight = false;
     }
+  },
+
+  preload() {
+    const cur = get();
+    if (!loadInFlight && cur.status === "loading" && cur.messages.length === 0) void get().load();
+  },
+
+  refresh() {
+    if (loadInFlight) return Promise.resolve(); // preload đang tải rồi
+    const cur = get();
+    if (cur.status === "ready" && cur.messages.length > 0) return get().reloadAfterPlanChange();
+    return get().load();
+  },
+
+  reset() {
+    loadGen++;
+    loadInFlight = false;
+    set({ status: "loading", error: null, messages: [], hasMore: false, loadingMore: false, sending: false, lastReply: "" });
   },
 
   async loadMore() {

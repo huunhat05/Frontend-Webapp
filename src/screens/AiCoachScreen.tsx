@@ -91,9 +91,10 @@ export function AiCoachScreen() {
   const innerH = useInnerHeight();
   const keyboardOpen = isMobile && vvH > 0 && innerH - vvH > 150;
 
-  // Mỗi lần vào tab: tải lại như provider autoDispose (trừ khi đang chờ phản hồi).
+  // Mỗi lần vào tab: tải mới (giữ lịch sử cũ trên màn trong lúc chờ — không
+  // xoá trắng + spinner mỗi lần chuyển tab), trừ khi đang chờ phản hồi AI.
   useEffect(() => {
-    if (!useCoach.getState().sending) void useCoach.getState().load();
+    if (!useCoach.getState().sending) void useCoach.getState().refresh();
   }, []);
 
   // Đổi gói (Free → Pro...) thì tải lại quota + lịch sử.
