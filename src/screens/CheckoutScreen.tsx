@@ -15,9 +15,18 @@ import { ProColors, ProIconTile } from "@/components/pro/ProBadge";
 import { CheckoutSteps, PaymentMethodLogo, ProBottomBar, ProNote, ProPage, ProSectionTitle } from "@/components/pro/ProWidgets";
 import { ApiError } from "@/lib/api/client";
 import { subscriptionApi } from "@/lib/api/endpoints";
-import { AVAILABLE_PAYMENT_METHODS, BILLING, PAYMENT_METHOD, perMonth, type BillingCycle, type PaymentMethod } from "@/lib/api/models";
+import {
+  AVAILABLE_PAYMENT_METHODS,
+  BILLING,
+  PAYMENT_METHOD,
+  perMonthOf,
+  type BillingCycle,
+  type PaymentMethod,
+  type PlanPrice,
+} from "@/lib/api/models";
 import { formatVnd } from "@/lib/format";
 import { NeuTones } from "@/lib/neu";
+import { qk, queryClient, usePlanPricing } from "@/lib/query";
 import { Routes } from "@/lib/routes";
 
 export function CheckoutScreen() {
@@ -32,11 +41,23 @@ function CheckoutBody({ initialCycle }: { initialCycle: BillingCycle }) {
   const methods = AVAILABLE_PAYMENT_METHODS;
   const [method, setMethod] = useState<PaymentMethod>(methods[0]);
   const [submitting, setSubmitting] = useState(false);
+  const pricing = usePlanPricing();
+  const price = pricing.plans[cycle];
 
   async function pay() {
     setSubmitting(true);
     try {
       const session = await subscriptionApi.createCheckout(cycle, method);
+      // Giá chốt ở server lúc tạo đơn — admin vừa bật/tắt ưu đãi thì báo cho user biết.
+      if (session.amount !== price.amount) {
+        toast.info(
+          session.amount > price.amount
+            ? `Ưu đãi đã kết thúc, giá hiện tại là ${formatVnd(session.amount)}.`
+            : `Giá đã cập nhật: ${formatVnd(session.amount)}.`,
+          "info_outline_rounded",
+        );
+      }
+      void queryClient.invalidateQueries({ queryKey: qk.plans });
       // Web không có `extra`: chuyển session sang màn chờ qua store.
       PendingCheckoutStore.save(session);
       router.push(Routes.proPayment);
@@ -55,7 +76,7 @@ function CheckoutBody({ initialCycle }: { initialCycle: BillingCycle }) {
   const payButton = (
     <NeuButton onClick={pay} loading={submitting} tone="violet" height={54}>
       <Icon name="lock_rounded" size={18} />
-      <span className="min-w-0 truncate font-baloo text-[16px] font-bold">Thanh toán {formatVnd(BILLING[cycle].price)}</span>
+      <span className="min-w-0 truncate font-baloo text-[16px] font-bold">Thanh toán {formatVnd(price.amount)}</span>
     </NeuButton>
   );
 
@@ -96,11 +117,11 @@ function CheckoutBody({ initialCycle }: { initialCycle: BillingCycle }) {
       <ProPage
         title="Thanh toán"
         bottomBar={(wide) =>
-          wide ? null : <ProBottomBar caption="Tổng thanh toán" amount={formatVnd(BILLING[cycle].price)} button={payButton} />
+          wide ? null : <ProBottomBar caption="Tổng thanh toán" amount={formatVnd(price.amount)} button={payButton} />
         }
       >
         {(wide) => {
-          const summary = <OrderSummary cycle={cycle} onChangeCycle={setCycle} />;
+          const summary = <OrderSummary price={price} onChangeCycle={setCycle} />;
           if (wide) {
             return (
               <div style={{ padding: "12px 32px 40px" }}>
@@ -133,10 +154,12 @@ function CheckoutBody({ initialCycle }: { initialCycle: BillingCycle }) {
   );
 }
 
-function OrderSummary({ cycle, onChangeCycle }: { cycle: BillingCycle; onChangeCycle: (c: BillingCycle) => void }) {
+function OrderSummary({ price, onChangeCycle }: { price: PlanPrice; onChangeCycle: (c: BillingCycle) => void }) {
+  const cycle = price.cycle;
   const yearly = cycle === "YEARLY";
   const b = BILLING[cycle];
   const fullPrice = BILLING.MONTHLY.price * b.months;
+  const promoOff = price.originalAmount - price.amount;
   const label = "font-inter text-[13px]";
   const value = "font-inter text-[13px] font-semibold";
   return (
@@ -148,7 +171,7 @@ function OrderSummary({ cycle, onChangeCycle }: { cycle: BillingCycle; onChangeC
             Snaf Pro
           </div>
           <div className="font-inter text-[12.5px]" style={{ color: ProColors.muted }}>
-            {yearly ? `12 tháng · ${formatVnd(perMonth(cycle))}/tháng` : "1 tháng"}
+            {yearly ? `12 tháng · ${formatVnd(perMonthOf(price))}/tháng` : "1 tháng"}
           </div>
         </div>
       </div>
@@ -187,6 +210,16 @@ function OrderSummary({ cycle, onChangeCycle }: { cycle: BillingCycle; onChangeC
           </span>
         </div>
       )}
+      {promoOff > 0 && (
+        <div className="mt-2 flex items-center">
+          <span className={`${label} min-w-0 flex-1`} style={{ color: ProColors.muted }}>
+            Ưu đãi lần nạp đầu (-{price.discountPercent}%)
+          </span>
+          <span className={value} style={{ color: "#0A8A60" }}>
+            -{formatVnd(promoOff)}
+          </span>
+        </div>
+      )}
       <div className="my-3" style={{ height: 1, background: "#E9E4F2" }} />
       <div className="flex items-center">
         <span className="min-w-0 flex-1 font-inter text-[14px] font-semibold" style={{ color: ProColors.ink }}>
@@ -195,7 +228,7 @@ function OrderSummary({ cycle, onChangeCycle }: { cycle: BillingCycle; onChangeC
         <span className="relative inline-flex" style={{ minWidth: 0 }} aria-live="polite">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
-              key={cycle}
+              key={`${cycle}-${price.amount}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -203,7 +236,7 @@ function OrderSummary({ cycle, onChangeCycle }: { cycle: BillingCycle; onChangeC
               className="font-baloo text-[24px] font-extrabold"
               style={{ color: ProColors.ink }}
             >
-              {formatVnd(b.price)}
+              {formatVnd(price.amount)}
             </motion.span>
           </AnimatePresence>
         </span>

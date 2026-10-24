@@ -107,3 +107,4 @@ workspace_premium_rounded
 
 star_outline_rounded
 rate_review_rounded
+local_offer_rounded

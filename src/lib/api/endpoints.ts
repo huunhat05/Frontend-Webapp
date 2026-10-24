@@ -20,6 +20,7 @@ import {
   parseCoachPage,
   parseDay,
   parseEntitlements,
+  parsePlanPricing,
   parseFrequentFood,
   parseHome,
   parseMeal,
@@ -212,6 +213,7 @@ async function billing<T>(call: () => Promise<T>): Promise<T> {
 
 export const subscriptionApi = {
   entitlements: async () => parseEntitlements(await api("/me/entitlements")),
+  plans: async () => parsePlanPricing(await api("/billing/plans")),
   createCheckout: (cycle: BillingCycle, method: PaymentMethod) =>
     billing(async () => parseCheckout(await api("/billing/checkout", { method: "POST", body: { cycle, method } }))),
   checkoutStatus: (id: string) =>

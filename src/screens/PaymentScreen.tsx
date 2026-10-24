@@ -335,6 +335,7 @@ function PaymentView({ session: s }: { session: CheckoutSession }) {
             <div className="mt-1 text-center font-inter text-[12.5px]" style={{ color: ProColors.muted }}>
               Snaf Pro · {BILLING[s.cycle].label}
             </div>
+            {s.originalAmount > s.amount && <DiscountPill session={s} />}
             <div className="mt-3.5 flex justify-center">{pill}</div>
             {canExportQr(s) && (
               <div className="mt-4">
@@ -468,6 +469,25 @@ function QrError({ size, onRetry }: { size: number; onRetry: () => void }) {
       <TextButton className="mt-2.5" color={ProColors.violet} onClick={onRetry}>
         <span className="font-bold">Tạo mã mới</span>
       </TextButton>
+    </div>
+  );
+}
+
+/** Nhãn ưu đãi dưới số tiền: giá gốc gạch ngang + % giảm + số tiền tiết kiệm. */
+function DiscountPill({ session: s }: { session: CheckoutSession }) {
+  return (
+    <div className="mt-2.5 flex justify-center">
+      <span
+        className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-inter text-[13px]"
+        style={{ padding: "6px 12px", background: "#DCF0E7", borderRadius: 12, color: "#0A6B4B" }}
+      >
+        <Icon name="local_offer_rounded" size={16} color="#0A6B4B" />
+        <span className="font-bold">Đã giảm {s.discountPercent}% lần nạp đầu</span>
+        <span>
+          · <span className="line-through">{formatVnd(s.originalAmount)}</span> · tiết kiệm{" "}
+          {formatVnd(s.originalAmount - s.amount)}
+        </span>
+      </span>
     </div>
   );
 }

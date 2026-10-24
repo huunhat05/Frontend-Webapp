@@ -3,7 +3,7 @@
 
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import { appStatusApi, homeApi, nutritionApi, profileApi, reviewApi, subscriptionApi } from "./api/endpoints";
-import { BENIGN_APP_STATUS, type Entitlements, type Quota } from "./api/models";
+import { BENIGN_APP_STATUS, FALLBACK_PRICING, type Entitlements, type PlanPricing, type Quota } from "./api/models";
 import { formatApiDate, formatApiMonth } from "./format";
 
 export const queryClient = new QueryClient({
@@ -29,6 +29,7 @@ export const qk = {
   monthAll: ["nutrition", "month"] as const,
   review: ["review", "me"] as const,
   frequent: ["meals", "frequent"] as const,
+  plans: ["billing", "plans"] as const,
 };
 
 /** Lỗi mạng khi lấy status → coi như bình thường, không chặn app. */
@@ -45,6 +46,22 @@ export const useProfile = (enabled = true) =>
 
 export const useEntitlements = (enabled = true) =>
   useQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements, enabled });
+
+/**
+ * Giá gói theo user (có thể đang giảm lần nạp đầu). Không cache: admin bật/tắt ưu đãi thì
+ * lần mở màn kế tiếp / quay lại tab là thấy giá mới. Lỗi (backend cũ) → giá niêm yết.
+ */
+export function usePlanPricing(enabled = true): PlanPricing {
+  const { data } = useQuery({
+    queryKey: qk.plans,
+    queryFn: () => subscriptionApi.plans().catch(() => FALLBACK_PRICING),
+    enabled,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+  });
+  return data ?? FALLBACK_PRICING;
+}
 
 export const useHomeSummary = (enabled = true) =>
   useQuery({ queryKey: qk.home, queryFn: () => homeApi.summary(new Date()), enabled });

@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { NeuCard } from "@/components/neu";
 import { NeuTones } from "@/lib/neu";
-import { BILLING, perMonth, savePercent, type BillingCycle, type PaymentMethod } from "@/lib/api/models";
+import { BILLING, perMonthOf, savePercent, type PaymentMethod, type PlanPrice } from "@/lib/api/models";
 import { formatVnd } from "@/lib/format";
 import { freeLocked, type ProFeatureRow } from "./proFeatures";
 import { ProBadge, ProColors } from "./ProBadge";
@@ -99,15 +99,21 @@ function RadioDot({ selected }: { selected: boolean }) {
 }
 
 /** Thẻ chọn gói tháng/năm (dạng radio). */
-export function PlanOptionCard({ cycle, selected, onTap }: { cycle: BillingCycle; selected: boolean; onTap: () => void }) {
+export function PlanOptionCard({ price, selected, onTap }: { price: PlanPrice; selected: boolean; onTap: () => void }) {
+  const cycle = price.cycle;
   const yearly = cycle === "YEARLY";
   const b = BILLING[cycle];
+  const discounted = price.discountPercent > 0 && price.amount < price.originalAmount;
   return (
     <button
       type="button"
       role="radio"
       aria-checked={selected}
-      aria-label={`${b.label} ${formatVnd(b.price)}`}
+      aria-label={
+        discounted
+          ? `${b.label} ${formatVnd(price.amount)}, giảm ${price.discountPercent}% từ ${formatVnd(price.originalAmount)}`
+          : `${b.label} ${formatVnd(price.amount)}`
+      }
       onClick={() => {
         navigator.vibrate?.(8);
         onTap();
@@ -137,14 +143,31 @@ export function PlanOptionCard({ cycle, selected, onTap }: { cycle: BillingCycle
               Tiết kiệm {savePercent(cycle)}%
             </span>
           )}
+          {discounted && (
+            <span
+              className="font-inter text-[11px] font-bold"
+              style={{ padding: "2px 8px", background: "#BE185D", borderRadius: 8, color: "#fff" }}
+            >
+              -{price.discountPercent}% lần đầu
+            </span>
+          )}
         </span>
         <span className="mt-0.5 block font-inter text-[12.5px]" style={{ color: ProColors.muted }}>
-          {yearly ? `Chỉ ${formatVnd(perMonth(cycle))}/tháng, trả 1 lần/năm` : "Linh hoạt, gia hạn từng tháng"}
+          {yearly
+            ? `Chỉ ${formatVnd(perMonthOf(price))}/tháng, trả 1 lần/năm`
+            : discounted
+              ? "Ưu đãi cho lần nạp đầu tiên"
+              : "Linh hoạt, gia hạn từng tháng"}
         </span>
       </span>
       <span className="ml-2 flex flex-col items-end">
-        <span className="font-baloo text-[18px] font-extrabold" style={{ color: ProColors.ink }}>
-          {formatVnd(b.price)}
+        {discounted && (
+          <span className="font-inter text-[12px] line-through" style={{ color: ProColors.muted }}>
+            {formatVnd(price.originalAmount)}
+          </span>
+        )}
+        <span className="font-baloo text-[18px] font-extrabold" style={{ color: discounted ? ProColors.violet : ProColors.ink }}>
+          {formatVnd(price.amount)}
         </span>
         <span className="font-inter text-[11px]" style={{ color: ProColors.muted }}>
           {b.periodLabel}

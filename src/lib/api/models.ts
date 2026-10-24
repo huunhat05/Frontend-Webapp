@@ -154,6 +154,56 @@ export function savePercent(c: BillingCycle) {
   return Math.round(((full - BILLING[c].price) * 100) / full);
 }
 
+/** Giá 1 gói theo từng user (GET /billing/plans) — server quyết định, có thể đang giảm giá. */
+export interface PlanPrice {
+  cycle: BillingCycle;
+  amount: number;
+  originalAmount: number;
+  discountPercent: number;
+  promoLabel: string | null;
+}
+
+export interface PlanPricing {
+  plans: Record<BillingCycle, PlanPrice>;
+  /** % giảm lần nạp đầu (gói tháng) nếu user đủ điều kiện và admin đang bật; null = không có. */
+  firstPurchaseDiscountPercent: number | null;
+}
+
+const fallbackPlan = (cycle: BillingCycle): PlanPrice => ({
+  cycle,
+  amount: BILLING[cycle].price,
+  originalAmount: BILLING[cycle].price,
+  discountPercent: 0,
+  promoLabel: null,
+});
+
+/** Giá niêm yết — dùng khi chưa tải được /billing/plans (backend cũ, mất mạng). */
+export const FALLBACK_PRICING: PlanPricing = {
+  plans: { MONTHLY: fallbackPlan("MONTHLY"), YEARLY: fallbackPlan("YEARLY") },
+  firstPurchaseDiscountPercent: null,
+};
+
+export function parsePlanPricing(j: Json): PlanPricing {
+  const plans = { ...FALLBACK_PRICING.plans };
+  for (const p of arr(j?.plans)) {
+    const cycle = oneOf(["MONTHLY", "YEARLY"] as const, p?.cycle);
+    if (!cycle) continue;
+    const amount = num(p.amount, BILLING[cycle].price);
+    plans[cycle] = {
+      cycle,
+      amount,
+      originalAmount: num(p.originalAmount, amount),
+      discountPercent: num(p.discountPercent),
+      promoLabel: strOrNull(p.promoLabel),
+    };
+  }
+  const pct = numOrNull(j?.firstPurchaseDiscountPercent);
+  return { plans, firstPurchaseDiscountPercent: pct != null && pct > 0 ? pct : null };
+}
+
+/** Giá/tháng của gói năm theo giá thực trả. */
+export const perMonthOf = (p: PlanPrice) => Math.round(p.amount / BILLING[p.cycle].months);
+
 export type PaymentMethod = "BANK_QR" | "MOMO" | "VNPAY";
 export const PAYMENT_METHOD: Record<PaymentMethod, { title: string; subtitle: string; showsQr: boolean }> = {
   BANK_QR: {
@@ -173,6 +223,9 @@ export interface CheckoutSession {
   cycle: BillingCycle;
   method: PaymentMethod;
   amount: number;
+  /** Giá gốc trước ưu đãi (= amount nếu không giảm). */
+  originalAmount: number;
+  discountPercent: number;
   expiresAt: string;
   expiresInSeconds: number | null;
   serverTime: string | null;
@@ -192,6 +245,8 @@ export const parseCheckout = (j: Json): CheckoutSession => ({
   cycle: j.cycle === "YEARLY" ? "YEARLY" : "MONTHLY",
   method: oneOf(["BANK_QR", "MOMO", "VNPAY"] as const, j.method) ?? "BANK_QR",
   amount: num(j.amount),
+  originalAmount: num(j.originalAmount, num(j.amount)),
+  discountPercent: num(j.discountPercent),
   expiresAt: str(j.expiresAt),
   expiresInSeconds: numOrNull(j.expiresInSeconds),
   serverTime: strOrNull(j.serverTime),

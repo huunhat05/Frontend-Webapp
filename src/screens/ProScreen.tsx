@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/icons/Icon";
 import { DesktopFrame } from "@/components/nav/MainShell";
 import { NeuButton, NeuCard } from "@/components/neu";
 import { formatDmy, wholeDaysUntil } from "@/components/pro/PlanCard";
@@ -21,14 +22,16 @@ import {
   ProPage,
   ProSectionTitle,
 } from "@/components/pro/ProWidgets";
-import { BILLING, isPro, type BillingCycle, type Entitlements } from "@/lib/api/models";
+import { BILLING, isPro, type BillingCycle, type Entitlements, type PlanPrice, type PlanPricing } from "@/lib/api/models";
 import { formatVnd } from "@/lib/format";
-import { useEntitlements } from "@/lib/query";
+import { useEntitlements, usePlanPricing } from "@/lib/query";
 import { Routes } from "@/lib/routes";
 
 export function ProScreen() {
   const router = useRouter();
   const { data: e } = useEntitlements();
+  const pricing = usePlanPricing();
+  const offer = pricing.firstPurchaseDiscountPercent;
   const [cycle, setCycle] = useState<BillingCycle>("YEARLY");
   const rows = proFeatureRows(e);
   const pro = isPro(e);
@@ -36,7 +39,15 @@ export function ProScreen() {
   const goContinue = () => router.push(`${Routes.proCheckout}?cycle=${cycle}`);
   const ctaLabel = pro ? "Gia hạn Pro" : "Tiếp tục";
 
-  const plans = <PlanPicker cycle={cycle} onChange={setCycle} />;
+  const price = pricing.plans[cycle];
+  const plans = (
+    <div className="flex flex-col" style={{ gap: 12 }}>
+      {offer != null && (
+        <FirstPurchaseBanner percent={offer} selected={cycle === "MONTHLY"} onSelect={() => setCycle("MONTHLY")} />
+      )}
+      <PlanPicker pricing={pricing} cycle={cycle} onChange={setCycle} />
+    </div>
+  );
 
   return (
     <DesktopFrame navIndex={-1}>
@@ -46,7 +57,7 @@ export function ProScreen() {
           wide ? null : (
             <ProBottomBar
               caption={BILLING[cycle].label}
-              amount={formatVnd(BILLING[cycle].price)}
+              amount={formatVnd(price.amount)}
               button={
                 <NeuButton onClick={goContinue} tone="violet" height={52}>
                   <span className="font-baloo text-[16px] font-bold">{ctaLabel}</span>
@@ -105,12 +116,12 @@ export function ProScreen() {
                         {plans}
                       </div>
                       <div className="mt-[18px]">
-                        <TotalLine cycle={cycle} />
+                        <TotalLine price={price} />
                       </div>
                       <div className="mt-3.5">
                         <NeuButton onClick={goContinue} tone="violet" height={54}>
                           <span className="font-baloo text-[16px] font-bold">
-                            {ctaLabel} · {formatVnd(BILLING[cycle].price)}
+                            {ctaLabel} · {formatVnd(price.amount)}
                           </span>
                         </NeuButton>
                       </div>
@@ -161,24 +172,74 @@ function Hero({ wide }: { wide: boolean }) {
   );
 }
 
-function PlanPicker({ cycle, onChange }: { cycle: BillingCycle; onChange: (c: BillingCycle) => void }) {
+function PlanPicker({
+  pricing,
+  cycle,
+  onChange,
+}: {
+  pricing: PlanPricing;
+  cycle: BillingCycle;
+  onChange: (c: BillingCycle) => void;
+}) {
   return (
     <div role="radiogroup" aria-label="Chọn gói" className="flex flex-col" style={{ gap: 12 }}>
       {(["YEARLY", "MONTHLY"] as const).map((c) => (
-        <PlanOptionCard key={c} cycle={c} selected={c === cycle} onTap={() => onChange(c)} />
+        <PlanOptionCard key={c} price={pricing.plans[c]} selected={c === cycle} onTap={() => onChange(c)} />
       ))}
     </div>
   );
 }
 
-function TotalLine({ cycle }: { cycle: BillingCycle }) {
+/** Băng ưu đãi lần nạp đầu — chạm để chọn ngay gói tháng. Ẩn khi admin tắt / user đã từng nạp. */
+function FirstPurchaseBanner({ percent, selected, onSelect }: { percent: number; selected: boolean; onSelect: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      className="neu-btn flex w-full items-center text-left"
+      style={{
+        cursor: "pointer",
+        minHeight: 56,
+        padding: "12px 14px",
+        borderRadius: 18,
+        background: "linear-gradient(to right, #FCE7F3, #F3ECFF)",
+        border: "1px solid #F5C2DD",
+      }}
+    >
+      <span
+        className="flex shrink-0 items-center justify-center rounded-xl"
+        style={{ width: 36, height: 36, background: "#BE185D" }}
+        aria-hidden
+      >
+        <Icon name="local_offer_rounded" size={20} color="#fff" />
+      </span>
+      <span className="ml-3 min-w-0 flex-1">
+        <span className="block font-baloo text-[15px] font-bold" style={{ color: "#9D174D" }}>
+          Giảm {percent}% gói tháng cho lần nạp đầu
+        </span>
+        <span className="block font-inter text-[12px]" style={{ color: ProColors.muted }}>
+          {selected ? "Đã chọn gói tháng, ưu đãi tự áp dụng khi thanh toán" : "Chạm để chọn gói tháng"}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+function TotalLine({ price }: { price: PlanPrice }) {
+  const discounted = price.amount < price.originalAmount;
   return (
     <div className="flex items-center">
       <span className="min-w-0 flex-1 font-inter text-[13px]" style={{ color: ProColors.muted }}>
         Tổng thanh toán
       </span>
+      {discounted && (
+        <span className="mr-2 font-inter text-[13px] line-through" style={{ color: ProColors.muted }}>
+          {formatVnd(price.originalAmount)}
+        </span>
+      )}
       <span className="font-baloo text-[22px] font-extrabold" style={{ color: ProColors.ink }}>
-        {formatVnd(BILLING[cycle].price)}
+        {formatVnd(price.amount)}
       </span>
     </div>
   );
