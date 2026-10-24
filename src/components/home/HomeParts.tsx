@@ -2,16 +2,15 @@
 
 // Widget con của trang chủ — port các widget private `_Xxx` trong home_screen.dart.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
-import { NeuCard, NeuChip, NeuSurface } from "@/components/neu";
+import { NeuCard, NeuChip } from "@/components/neu";
 import { formatInt } from "@/lib/format";
 import { NeuDepth, NeuTones, withAlpha } from "@/lib/neu";
 import type {
   HomeAchievement,
   HomeMission,
   HomeSummary,
-  MealType,
 } from "@/lib/api/models";
 
 export const INK = "#1F2937";
@@ -21,27 +20,27 @@ export const VIOLET = "#7C3AED";
 export const GREEN = "#10B981";
 export const DEEP_ORANGE = "#FF5722";
 
+/** Vòng focus bàn phím dùng chung cho mọi nút trên trang chủ. */
+export const FOCUS = "outline-offset-2 focus-visible:outline-[2.5px] focus-visible:outline-[#7B5EA7]";
+
 const PURPLE_GRADIENT = "linear-gradient(to bottom right, #A78BFA, #818CF8)";
 
-type Streak = HomeSummary["streak"];
 type Points = HomeSummary["points"];
-type Today = HomeSummary["today"];
 type Insight = NonNullable<HomeSummary["insight"]>;
 
 // ── Kiểu chữ (_HS) ──────────────────────────────────────────────────────────
 
 export const HS = {
-  appBarTitle: { fontSize: 32, fontWeight: 400, color: "#000", lineHeight: 1, letterSpacing: -0.5 },
   pill: { fontSize: 12, color: "rgba(0,0,0,0.87)", lineHeight: 1, fontWeight: 600 },
-  greeting: { fontSize: 22, fontWeight: 700, color: INK, lineHeight: 1.15 },
-  greetingSub: { fontSize: 13, fontWeight: 500, color: MUTED },
-  greetingLarge: { fontSize: 28, fontWeight: 700, color: INK, lineHeight: 1.15 },
-  greetingSubLarge: { fontSize: 14, fontWeight: 500, color: MUTED },
+  greeting: { fontSize: 24, fontWeight: 700, color: INK, lineHeight: 1.15 },
+  greetingSub: { fontSize: 14, fontWeight: 500, color: MUTED, lineHeight: 1.4 },
+  greetingLarge: { fontSize: 30, fontWeight: 700, color: INK, lineHeight: 1.15 },
+  greetingSubLarge: { fontSize: 15, fontWeight: 500, color: MUTED, lineHeight: 1.4 },
   cardTitle: { fontSize: 16, fontWeight: 700, color: INK, lineHeight: 1.2 },
   label: { fontSize: 12, fontWeight: 600, color: MUTED },
   body: { fontSize: 13, fontWeight: 500, color: MUTED, lineHeight: 1.4 },
   bigNumber: { fontSize: 26, fontWeight: 700, color: INK, lineHeight: 1.05 },
-  small: { fontSize: 11.5, fontWeight: 500, color: FAINT },
+  small: { fontSize: 11.5, fontWeight: 500, color: MUTED },
   link: { fontSize: 12.5, fontWeight: 700, color: VIOLET },
   onGradientTitle: { fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.15 },
   onGradient: { fontSize: 13, fontWeight: 500, color: "#fff", lineHeight: 1.4 },
@@ -84,23 +83,27 @@ export function PointsPill({ total }: { total: number }) {
 
 // ── Lời chào ────────────────────────────────────────────────────────────────
 
-export function Greeting({ fullName, streak, large = false }: { fullName: string | null | undefined; streak: Streak; large?: boolean }) {
+/** `sub` là câu phụ theo ngữ cảnh (xem contextualGreeting). */
+export function Greeting({ fullName, sub, large = false }: { fullName: string | null | undefined; sub: string; large?: boolean }) {
   // Tên gọi của người Việt là từ cuối cùng trong họ tên.
   const parts = (fullName ?? "").trim().split(/\s+/);
   const name = parts[parts.length - 1] ?? "";
   const hour = new Date().getHours();
   const hello = hour < 11 ? "Chào buổi sáng" : hour < 14 ? "Chào buổi trưa" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối";
-  const sub = streak.loggedToday
-    ? "Hôm nay bạn đã bắt đầu ghi rồi, tiếp tục nhé."
-    : streak.current > 0
-      ? `Ghi một bữa hôm nay để giữ chuỗi ${streak.current} ngày.`
-      : "Ghi bữa đầu tiên để bắt đầu chuỗi ngày của bạn.";
   return (
     <div>
       <h1 className="truncate font-baloo" style={large ? HS.greetingLarge : HS.greeting}>
-        {name === "" ? `${hello}!` : `${hello}, ${name}!`}
+        {name === "" ? (
+          `${hello}!`
+        ) : (
+          <>
+            {hello},{" "}
+            {/* Tên người dùng tô tím thương hiệu (#7C3AED trên trắng ≈ 5.7:1) cho cảm giác thân mật. */}
+            <span style={{ color: VIOLET }}>{name}!</span>
+          </>
+        )}
       </h1>
-      <p className="font-inter" style={{ marginTop: 2, ...(large ? HS.greetingSubLarge : HS.greetingSub) }}>
+      <p className="font-inter" style={{ marginTop: 4, ...(large ? HS.greetingSubLarge : HS.greetingSub) }}>
         {sub}
       </p>
     </div>
@@ -124,305 +127,26 @@ export function Bar({ ratio, height = 6, gradient, color }: { ratio: number; hei
       style={{ height, borderRadius: height, background: "rgba(124,58,237,0.122)" }}
     >
       <div
+        className="home-t"
         style={{
           height: "100%",
           width: `${v * 100}%`,
           borderRadius: height,
           background: gradient ?? color,
           transition: "width 500ms cubic-bezier(0.215, 0.61, 0.355, 1)",
+          // home-t: tắt khi người dùng giảm chuyển động (xem HOME_CSS).
         }}
       />
     </div>
   );
 }
 
-// ── 1. Tóm tắt hôm nay ──────────────────────────────────────────────────────
-
-export function TodayStrip({ today, onOpen }: { today: Today; onOpen: () => void }) {
-  const eaten = today.totals.calories;
-  const target = today.targets?.calories ?? null;
-  const ratio = target == null || target <= 0 ? 0 : Math.min(1, Math.max(0, eaten / target));
-  let note: string;
-  if (target == null) note = "Hoàn thiện hồ sơ để có mục tiêu calo";
-  else if (eaten > target) note = `Vượt ${formatInt(eaten - target)} kcal`;
-  else note = `Còn ${formatInt(target - eaten)} kcal`;
-
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label={`Hôm nay đã ăn ${formatInt(eaten)} kcal. ${note}. Xem chi tiết`}
-      onClick={onOpen}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onOpen();
-        }
-      }}
-      className="cursor-pointer rounded-[28px] outline-offset-2"
-    >
-      <NeuCard raised tone={NeuTones.lavenderCard} padding="14px 14px 16px 18px">
-        <div className="flex items-center">
-          <span className="flex-1 font-inter" style={HS.label}>
-            Hôm nay
-          </span>
-          <span className="font-inter" style={HS.link}>
-            Chi tiết
-          </span>
-          <Icon name="chevron_right_rounded" size={18} color={VIOLET} />
-        </div>
-        <div style={{ height: 4 }} />
-        <div className="flex items-baseline">
-          <span className="font-baloo" style={HS.bigNumber}>
-            {formatInt(eaten)}
-          </span>
-          <span className="font-inter" style={{ ...HS.body, marginLeft: 5, whiteSpace: "nowrap" }}>
-            {target != null ? `/ ${formatInt(target)} kcal` : "kcal"}
-          </span>
-          <span
-            className="min-w-0 flex-1 text-right font-inter"
-            style={{
-              ...HS.label,
-              color: target != null && eaten > target ? "#F43F5E" : MUTED,
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            }}
-          >
-            {note}
-          </span>
-        </div>
-        <div style={{ height: 10 }} />
-        <div style={{ paddingRight: 4 }}>
-          <Bar ratio={ratio} height={10} gradient={PURPLE_GRADIENT} />
-        </div>
-      </NeuCard>
-    </div>
-  );
-}
-
-// ── 2. Bữa tiếp theo ────────────────────────────────────────────────────────
-
-const MEAL_LABEL: Record<MealType, string> = {
-  BREAKFAST: "Bữa sáng",
-  LUNCH: "Bữa trưa",
-  DINNER: "Bữa tối",
-  SNACK: "Bữa phụ",
-};
-
-/** Bữa nên ghi tiếp theo theo giờ hiện tại; null khi đã ghi đủ 3 bữa chính. */
-function nextMeal(logged: MealType[], hour: number): MealType | null {
-  const mains: MealType[] = ["BREAKFAST", "LUNCH", "DINNER"];
-  const byTime: MealType =
-    hour >= 5 && hour < 10 ? "BREAKFAST" : hour >= 10 && hour < 14 ? "LUNCH" : hour >= 17 && hour < 22 ? "DINNER" : "SNACK";
-  if (!logged.includes(byTime)) return byTime;
-  const from = mains.indexOf(byTime);
-  for (let i = from < 0 ? 0 : from + 1; i < mains.length; i++) {
-    if (!logged.includes(mains[i])) return mains[i];
-  }
-  return mains.every((m) => logged.includes(m)) ? null : mains.find((m) => !logged.includes(m))!;
-}
-
-const MEAL_GRADIENTS: Record<MealType, [string, string]> = {
-  BREAKFAST: ["#38BDF8", "#818CF8"],
-  LUNCH: ["#FBBF24", "#F97316"],
-  DINNER: ["#F472B6", "#A855F7"],
-  SNACK: ["#34D399", "#14B8A6"],
-};
-const MEAL_ICONS: Record<MealType, IconName> = {
-  BREAKFAST: "wb_twilight_rounded",
-  LUNCH: "wb_sunny_rounded",
-  DINNER: "nightlight_round",
-  SNACK: "cookie_rounded",
-};
-
-export function NextMealCard({ today, onCamera, onSuggest }: { today: Today; onCamera: () => void; onSuggest: () => void }) {
-  const meal = nextMeal(today.loggedMealTypes, new Date().getHours());
-  const targets = today.targets;
-  const colors = meal == null ? ["#34D399", "#10B981"] : MEAL_GRADIENTS[meal];
-
-  let title: string;
-  let subtitle: string;
-  if (meal == null) {
-    title = "Đã ghi đủ 3 bữa chính";
-    subtitle = "Tuyệt vời! Còn ăn thêm gì thì ghi vào bữa phụ nhé.";
-  } else {
-    title = MEAL_LABEL[meal];
-    if (targets == null) {
-      subtitle = "Chụp món để Snaf tính calo và dinh dưỡng giúp bạn.";
-    } else {
-      const kcal = targets.calories - today.totals.calories;
-      const protein = targets.proteinG - today.totals.proteinG;
-      subtitle =
-        kcal <= 0
-          ? "Bạn đã đủ calo hôm nay, nên chọn món thật nhẹ."
-          : `Hôm nay còn ${formatInt(kcal)} kcal${protein > 0 ? ` và ${formatInt(protein)}g protein` : ""}.`;
-    }
-  }
-
-  return (
-    <div
-      style={{
-        borderRadius: 28,
-        background: `linear-gradient(to bottom right, ${colors[0]}, ${colors[1]})`,
-        boxShadow: `0 10px 22px ${withAlpha(colors[1], 0.35)}`,
-        padding: "16px 18px",
-      }}
-    >
-      <div className="flex items-start">
-        <div className="min-w-0 flex-1">
-          <p className="font-inter" style={HS.onGradientLabel}>
-            {meal == null ? "HÔM NAY" : "BỮA TIẾP THEO"}
-          </p>
-          <p className="font-baloo" style={{ ...HS.onGradientTitle, marginTop: 4 }}>
-            {title}
-          </p>
-          <p className="font-inter" style={{ ...HS.onGradient, marginTop: 4 }}>
-            {subtitle}
-          </p>
-        </div>
-        <span
-          className="flex shrink-0 items-center justify-center"
-          style={{ marginLeft: 10, width: 48, height: 48, borderRadius: 999, background: "rgba(255,255,255,0.24)" }}
-        >
-          <Icon name={meal == null ? "check_rounded" : MEAL_ICONS[meal]} size={26} color="#fff" />
-        </span>
-      </div>
-      <div className="flex" style={{ marginTop: 14, gap: 10 }}>
-        <WhiteAction icon="photo_camera_rounded" label="Chụp món" onClick={onCamera} />
-        <WhiteAction icon="auto_awesome_rounded" label="Xem gợi ý" onClick={onSuggest} />
-      </div>
-    </div>
-  );
-}
-
-function WhiteAction({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-w-0 flex-1 items-center justify-center bg-white transition-[background-color] hover:bg-[#F5F3FF] active:bg-[#EDE9FE]"
-      style={{ height: 44, borderRadius: 16, cursor: "pointer" }}
-    >
-      <Icon name={icon} size={18} color={VIOLET} />
-      <span className="truncate font-baloo" style={{ ...HS.actionOnWhite, marginLeft: 6 }}>
-        {label}
-      </span>
-    </button>
-  );
-}
-
-// ── 3. Chuỗi ngày, điểm & nhiệm vụ ──────────────────────────────────────────
-
-/** Tương đương FittedBox(scaleDown, alignment: centerLeft). */
-function FitScaleDown({ children }: { children: React.ReactNode }) {
-  const outer = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-  const [h, setH] = useState<number | undefined>(undefined);
-  useLayoutEffect(() => {
-    const o = outer.current;
-    const i = inner.current;
-    if (!o || !i) return;
-    const measure = () => {
-      const iw = i.offsetWidth;
-      const ow = o.clientWidth;
-      const s = iw > ow && iw > 0 ? ow / iw : 1;
-      setScale(s);
-      setH(i.offsetHeight * s);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(o);
-    ro.observe(i);
-    return () => ro.disconnect();
-  }, []);
-  return (
-    <div ref={outer} style={{ width: "100%", height: h, overflow: "visible" }}>
-      <div ref={inner} style={{ width: "max-content", transform: `scale(${scale})`, transformOrigin: "left top" }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function StatTile({
-  icon,
-  iconColor,
-  value,
-  unit,
-  footer,
-}: {
-  icon: IconName;
-  iconColor: string;
-  value: string;
-  unit: string;
-  footer: string;
-}) {
-  return (
-    <NeuCard radius={22} depth={NeuDepth.m} padding="12px 12px 12px 14px" className="w-full">
-      <div className="flex items-center">
-        <NeuSurface
-          tone={NeuTones.mainWhite}
-          radius={14}
-          depth={NeuDepth.s}
-          flat
-          width={42}
-          height={42}
-          className="flex shrink-0 items-center justify-center"
-        >
-          <Icon name={icon} size={24} color={iconColor} />
-        </NeuSurface>
-        <div className="min-w-0 flex-1" style={{ marginLeft: 10 }}>
-          <FitScaleDown>
-            <div className="flex items-baseline whitespace-nowrap">
-              <span className="font-baloo" style={{ ...HS.bigNumber, fontSize: 22 }}>
-                {value}
-              </span>
-              <span className="font-inter" style={{ ...HS.small, marginLeft: 4 }}>
-                {unit}
-              </span>
-            </div>
-          </FitScaleDown>
-          <p className="truncate font-inter" style={{ ...HS.small, color: MUTED }}>
-            {footer}
-          </p>
-        </div>
-      </div>
-    </NeuCard>
-  );
-}
-
-export function StreakPointsRow({ streak, points }: { streak: Streak; points: Points }) {
-  return (
-    <div className="flex items-stretch" style={{ gap: 12 }}>
-      <div className="flex min-w-0 flex-1">
-        <StatTile
-          icon="local_fire_department_rounded"
-          iconColor={streak.current > 0 ? DEEP_ORANGE : FAINT}
-          value={`${streak.current}`}
-          unit="ngày liên tục"
-          footer={`Kỷ lục: ${streak.best} ngày`}
-        />
-      </div>
-      <div className="flex min-w-0 flex-1">
-        <StatTile
-          icon="emoji_events_rounded"
-          iconColor="#F59E0B"
-          value={formatInt(points.total)}
-          unit="điểm"
-          footer={`Hôm nay: +${points.today}`}
-        />
-      </div>
-    </div>
-  );
-}
+// ── Nhiệm vụ ────────────────────────────────────────────────────────────────
 
 export function MissionsCard({ missions, points }: { missions: HomeMission[]; points: Points }) {
   const done = missions.filter((m) => m.completed).length;
   return (
-    <NeuCard padding="16px 18px 10px">
+    <NeuCard padding="20px 20px 12px">
       <div className="flex items-center">
         <h2 className="flex-1 font-baloo" style={HS.cardTitle}>
           Nhiệm vụ hôm nay
@@ -518,7 +242,7 @@ export function InsightCard({ insight, onAsk }: { insight: Insight; onAsk: () =>
         ? ["lightbulb_rounded", "#F59E0B"]
         : ["auto_awesome_rounded", VIOLET];
   return (
-    <NeuCard tone={NeuTones.lavenderCard} padding="16px 16px 12px">
+    <NeuCard tone={NeuTones.lavenderCard} padding="20px 20px 8px">
       <div className="flex items-start">
         <span
           className="flex shrink-0 items-center justify-center"
@@ -566,6 +290,10 @@ const BADGE_ICONS: Record<string, IconName> = {
   POINTS_1000: "emoji_events_rounded",
 };
 
+/** Kích thước ô huy hiệu — rộng 104 để ở 375px lộ một phần ô thứ 4, gợi ý có thể cuộn ngang. */
+export const BADGE_W = 104;
+export const BADGE_H = 144;
+
 const BADGE_GRADIENTS: Record<string, [string, string]> = {
   STREAK_3: ["#FDBA74", "#F97316"],
   STREAK_7: ["#FB923C", "#EF4444"],
@@ -594,11 +322,11 @@ export function Achievements({ items, wrap = false, bleed = 18 }: { items: HomeA
           {unlocked}/{items.length} huy hiệu
         </span>
       </div>
-      <div style={{ height: 10 }} />
+      <div style={{ height: 12 }} />
       {wrap ? (
         <div className="flex flex-wrap" style={{ gap: 12 }}>
           {sorted.map((a) => (
-            <div key={a.code} style={{ height: 138 }}>
+            <div key={a.code} style={{ height: BADGE_H }}>
               <BadgeTile item={a} />
             </div>
           ))}
@@ -607,10 +335,10 @@ export function Achievements({ items, wrap = false, bleed = 18 }: { items: HomeA
         // Cuộn ngang native; kéo tràn sát mép màn hình như ListView clipBehavior.none.
         <div
           className="no-scrollbar flex overflow-x-auto"
-          style={{ height: 150, margin: `0 -${bleed}px`, padding: `6px ${bleed}px`, gap: 12, scrollSnapType: "none" }}
+          style={{ height: BADGE_H + 12, margin: `0 -${bleed}px`, padding: `6px ${bleed}px`, gap: 12, scrollSnapType: "none" }}
         >
           {sorted.map((a) => (
-            <div key={a.code} className="shrink-0" style={{ height: 138 }}>
+            <div key={a.code} className="shrink-0" style={{ height: BADGE_H }}>
               <BadgeTile item={a} />
             </div>
           ))}
@@ -628,19 +356,32 @@ function BadgeTile({ item: a }: { item: HomeAchievement }) {
       title={a.description}
       role="group"
       aria-label={`${a.title}. ${a.description} ${a.unlocked ? "Đã đạt" : `${a.progress}/${a.target}`}`}
-      style={{ width: 108, height: "100%" }}
+      style={{ width: BADGE_W, height: "100%" }}
     >
-      <NeuCard width={108} radius={22} depth={NeuDepth.m} padding="12px 10px 10px" className="flex h-full flex-col items-center">
-        <span
-          className="flex shrink-0 items-center justify-center"
-          style={{
-            width: 46,
-            height: 46,
-            borderRadius: 999,
-            background: a.unlocked ? `linear-gradient(to bottom right, ${colors[0]}, ${colors[1]})` : "#E5E7EB",
-          }}
-        >
-          <Icon name={BADGE_ICONS[a.code] ?? "star_rounded"} size={24} color={a.unlocked ? "#fff" : FAINT} />
+      <NeuCard width={BADGE_W} radius={24} depth={NeuDepth.m} padding="12px 8px 12px" className="flex h-full flex-col items-center">
+        <span className="relative flex shrink-0">
+          <span
+            className="flex items-center justify-center"
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 999,
+              background: a.unlocked ? `linear-gradient(to bottom right, ${colors[0]}, ${colors[1]})` : "#ECEAF1",
+              boxShadow: a.unlocked ? `0 4px 10px ${withAlpha(colors[1], 0.35)}` : "inset 0 0 0 1.5px #D9D5E3",
+            }}
+          >
+            <Icon name={BADGE_ICONS[a.code] ?? "star_rounded"} size={24} color={a.unlocked ? "#fff" : "#8B8697"} />
+          </span>
+          {!a.unlocked && (
+            // Ổ khoá nhỏ ở góc: huy hiệu chưa mở trông "đang chờ" thay vì bị vô hiệu hoá.
+            <span
+              aria-hidden
+              className="absolute flex items-center justify-center"
+              style={{ right: -4, bottom: -2, width: 20, height: 20, borderRadius: 999, background: "#fff", boxShadow: "0 1px 4px rgba(31,41,55,0.18)" }}
+            >
+              <Icon name="lock_rounded" size={12} color={MUTED} />
+            </span>
+          )}
         </span>
         <div style={{ height: 8 }} />
         <p
