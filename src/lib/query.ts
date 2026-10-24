@@ -2,6 +2,7 @@
 // provider (profile, entitlements, home, nutrition, app status).
 
 import { QueryClient, useQuery } from "@tanstack/react-query";
+import { onMaintenance } from "./api/client";
 import { appStatusApi, homeApi, nutritionApi, profileApi, reviewApi, subscriptionApi } from "./api/endpoints";
 import { BENIGN_APP_STATUS, FALLBACK_PRICING, type Entitlements, type PlanPricing, type Quota } from "./api/models";
 import { formatApiDate, formatApiMonth } from "./format";
@@ -31,6 +32,9 @@ export const qk = {
   frequent: ["meals", "frequent"] as const,
   plans: ["billing", "plans"] as const,
 };
+
+// API nào trả 503 "maintenance" → tải lại status để AppGate chuyển sang màn bảo trì ngay.
+onMaintenance(() => void queryClient.invalidateQueries({ queryKey: qk.appStatus }));
 
 /** Lỗi mạng khi lấy status → coi như bình thường, không chặn app. */
 export const useAppStatus = () =>

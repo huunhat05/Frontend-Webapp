@@ -64,6 +64,28 @@ export function onForceLogout(fn: Listener): () => void {
   return () => forceLogoutListeners.delete(fn);
 }
 
+// ── Bảo trì ─────────────────────────────────────────────────────────────────
+
+const maintenanceListeners = new Set<Listener>();
+const MAINTENANCE_THROTTLE_MS = 10_000;
+let lastMaintenanceSignal = 0;
+
+/**
+ * Đăng ký nhận tín hiệu khi backend trả 503 "maintenance" — để tải lại app status
+ * và đưa user sang màn bảo trì ngay, thay vì chỉ báo lỗi từng request.
+ */
+export function onMaintenance(fn: Listener): () => void {
+  maintenanceListeners.add(fn);
+  return () => maintenanceListeners.delete(fn);
+}
+
+function signalMaintenance() {
+  const now = Date.now();
+  if (now - lastMaintenanceSignal < MAINTENANCE_THROTTLE_MS) return;
+  lastMaintenanceSignal = now;
+  maintenanceListeners.forEach((fn) => fn());
+}
+
 // ── Request ─────────────────────────────────────────────────────────────────
 
 type Query = Record<string, string | number | boolean | undefined | null>;
@@ -212,7 +234,11 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     }
   }
 
-  if (!resp.ok) throw await toApiError(resp);
+  if (!resp.ok) {
+    const err = await toApiError(resp);
+    if (resp.status === 503 && err.code === "maintenance") signalMaintenance();
+    throw err;
+  }
   if (resp.status === 204) return null as T;
   try {
     const data = (await resp.json()) as { result?: T };
