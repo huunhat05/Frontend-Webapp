@@ -28,6 +28,7 @@ export const qk = {
   month: (m: Date) => ["nutrition", "month", formatApiMonth(m)] as const,
   monthAll: ["nutrition", "month"] as const,
   review: ["review", "me"] as const,
+  frequent: ["meals", "frequent"] as const,
 };
 
 /** Lỗi mạng khi lấy status → coi như bình thường, không chặn app. */
@@ -50,6 +51,10 @@ export const useHomeSummary = (enabled = true) =>
 
 export const useMyReview = (enabled = true) =>
   useQuery({ queryKey: qk.review, queryFn: reviewApi.mine, enabled, staleTime: 5 * 60_000 });
+
+/** Món hay ăn cho thẻ "Ghi nhanh" ở trang chủ — ít đổi nên cache lâu hơn. */
+export const useFrequentFoods = () =>
+  useQuery({ queryKey: qk.frequent, queryFn: () => nutritionApi.frequent(6), staleTime: 5 * 60_000 });
 
 export const useNutritionDay = (date: Date) =>
   useQuery({ queryKey: qk.day(date), queryFn: () => nutritionApi.day(date), placeholderData: (prev) => prev });

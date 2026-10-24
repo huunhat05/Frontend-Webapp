@@ -372,6 +372,21 @@ export const parseAnalysis = (j: Json): FoodAnalysisResult => ({
   quality: typeof j.quality === "number" ? Math.min(15, Math.max(0, Math.trunc(j.quality))) : null,
 });
 
+/** Món hay ăn (GET /meals/frequent) — khẩu phần lấy theo lần ghi gần nhất. */
+export interface FrequentFood extends MealItemInput {
+  count: number;
+  lastUsedAt: string;
+}
+
+export const parseFrequentFood = (j: Json): FrequentFood => ({
+  ...parseMacros(j),
+  name: str(j.name),
+  quantity: numOrNull(j.quantity),
+  unit: strOrNull(j.unit),
+  count: num(j.count),
+  lastUsedAt: str(j.lastUsedAt),
+});
+
 export interface NutritionDayData {
   date: string;
   summary: Macros;

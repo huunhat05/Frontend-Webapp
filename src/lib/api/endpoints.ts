@@ -20,6 +20,7 @@ import {
   parseCoachPage,
   parseDay,
   parseEntitlements,
+  parseFrequentFood,
   parseHome,
   parseMeal,
   parseMonth,
@@ -133,6 +134,11 @@ export const nutritionApi = {
       body: { mealType, items, ...(flags ? { flags } : {}), ...(aiQuality != null ? { aiQuality } : {}) },
     });
     return r ? parseScore(r) : null;
+  },
+  /** Món ăn hay ghi trong 60 ngày gần nhất (≥ 2 lần), để ghi lại bằng 1 chạm. */
+  async frequent(limit = 6) {
+    const r = await api("/meals/frequent", { query: { limit } });
+    return Array.isArray(r) ? r.map(parseFrequentFood) : [];
   },
   async suggestions(date: Date, mealType?: MealType | null, refresh = false) {
     return parseSuggestions(
