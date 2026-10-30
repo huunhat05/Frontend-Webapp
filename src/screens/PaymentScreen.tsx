@@ -23,7 +23,9 @@ import { PendingCheckoutStore } from "@/components/pro/pendingCheckoutStore";
 import { ProBadge, ProColors } from "@/components/pro/ProBadge";
 import { goBack } from "@/components/pro/ScreenAppBar";
 import { CheckoutSteps, PaymentMethodLogo, ProNote, ProPage, ProSectionTitle } from "@/components/pro/ProWidgets";
+import { ApiError } from "@/lib/api/client";
 import { subscriptionApi } from "@/lib/api/endpoints";
+import { tokenStorage } from "@/lib/api/tokens";
 import { BILLING, localDeadline, PAYMENT_METHOD, type CheckoutSession, type CheckoutStatus } from "@/lib/api/models";
 import { formatVnd } from "@/lib/format";
 import { NeuDepth, NeuTones } from "@/lib/neu";
@@ -38,16 +40,66 @@ const OVERDUE_GRACE_MS = 2 * 60 * 1000;
 export function PaymentScreen() {
   const router = useRouter();
   const [session, setSession] = useState<CheckoutSession | null>(null);
+  const [restoreFailed, setRestoreFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
+  // Không hiện thông tin chuyển khoản đã lưu trước khi server xác nhận đơn
+  // thuộc tài khoản này và còn chờ (bản ghi cũ chưa có accountId cũng qua đây).
   useEffect(() => {
-    const stored = PendingCheckoutStore.load();
+    let alive = true;
+    const stored = PendingCheckoutStore.load(tokenStorage.accountId());
     if (!stored) {
       router.replace(Routes.pro);
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc localStorage chỉ có ở client
-    setSession(stored);
-  }, [router]);
+    subscriptionApi.checkoutStatus(stored.id).then(
+      async (st) => {
+        if (!alive) return;
+        if (st === "PENDING") {
+          setSession(stored);
+          return;
+        }
+        PendingCheckoutStore.clear(stored.id);
+        if (st === "PAID") {
+          try {
+            await queryClient.fetchQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements, staleTime: 0 });
+          } catch {}
+          if (alive) router.replace(`${Routes.proSuccess}?cycle=${stored.cycle}`);
+          return;
+        }
+        router.replace(Routes.pro);
+      },
+      (e) => {
+        if (!alive) return;
+        if (e instanceof ApiError && e.code === "checkout_not_found") {
+          PendingCheckoutStore.clear(stored.id);
+          router.replace(Routes.pro);
+          return;
+        }
+        setRestoreFailed(true);
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [router, attempt]);
+
+  if (restoreFailed) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-2 px-4 text-center" style={{ background: NeuTones.mainWhite.base }}>
+        <span className="text-[15px]">Không kiểm tra được giao dịch. Vui lòng thử lại.</span>
+        <TextButton
+          color={ProColors.violet}
+          onClick={() => {
+            setRestoreFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          Thử lại
+        </TextButton>
+      </div>
+    );
+  }
 
   if (!session) {
     return (
@@ -212,9 +264,20 @@ function PaymentView({ session: s }: { session: CheckoutSession }) {
     m.cancelling = true;
     stopTimers();
     try {
-      await subscriptionApi.cancelCheckout(s.id);
+      const st = await subscriptionApi.cancelCheckout(s.id);
+      if (st === "PENDING") throw new Error("checkout still pending");
       PendingCheckoutStore.clear(s.id);
-      if (!m.unmounted && !m.paid) leave();
+      if (m.unmounted || m.paid) return;
+      if (st === "PAID") {
+        // Tiền về đúng lúc bấm huỷ → server giữ đơn đã thanh toán, không phải huỷ.
+        m.paid = true;
+        try {
+          await queryClient.fetchQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements, staleTime: 0 });
+        } catch {}
+        if (!m.unmounted) router.replace(`${Routes.proSuccess}?cycle=${s.cycle}`);
+        return;
+      }
+      leave();
     } catch {
       if (m.unmounted) return;
       toast.error("Không huỷ được giao dịch, vui lòng thử lại.");
@@ -286,7 +349,7 @@ function PaymentView({ session: s }: { session: CheckoutSession }) {
       latest.current.checkStatus(false);
     };
     document.addEventListener("visibilitychange", onVisible);
-    PendingCheckoutStore.save(s);
+    PendingCheckoutStore.save(s, tokenStorage.accountId());
     latest.current.updateLeft();
     startTimers();
     // Vừa khôi phục sau reload: biết ngay đơn còn sống hay đã xong.

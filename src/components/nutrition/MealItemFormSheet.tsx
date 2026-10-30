@@ -13,7 +13,8 @@ import { fmtNum as fmtInt, parseDecimal } from "@/components/stats/statsUtil";
 import { errorMessage } from "@/lib/api/client";
 import { nutritionApi } from "@/lib/api/endpoints";
 import type { MealEntry, MealItem, MealItemInput } from "@/lib/api/models";
-import { sameDay } from "@/lib/format";
+import { formatApiDate, sameDay } from "@/lib/format";
+import { useMealSave } from "@/lib/mealSave";
 
 export interface MealItemFormSheetOptions {
   meal: MealEntry;
@@ -94,6 +95,7 @@ export function MealItemFormSheet({
   }));
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
+  const mealSave = useMealSave();
   const [deleting, setDeleting] = useState(false);
   const refs = useRef<Partial<Record<FieldKey, HTMLInputElement | null>>>({});
 
@@ -158,7 +160,10 @@ export function MealItemFormSheet({
         if (meal.time == null && sameDay(selectedDate, now)) {
           eatenTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
         }
-        await nutritionApi.addMealItems({ date: selectedDate, mealType: meal.type, eatenTime, items: [input] });
+        // eatenTime phải nằm trong payload: backend từ chối cùng key mà body khác.
+        await mealSave({ date: formatApiDate(selectedDate), mealType: meal.type, eatenTime, input }, (idempotencyKey) =>
+          nutritionApi.addMealItems({ date: selectedDate, mealType: meal.type, eatenTime, items: [input], idempotencyKey }),
+        );
       }
       await refreshNutritionDay(selectedDate);
       onClose();

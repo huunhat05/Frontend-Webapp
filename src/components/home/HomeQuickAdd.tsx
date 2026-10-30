@@ -12,7 +12,8 @@ import { toast } from "@/components/Toast";
 import { errorMessage } from "@/lib/api/client";
 import { nutritionApi } from "@/lib/api/endpoints";
 import type { FrequentFood, HomeSummary, MealType } from "@/lib/api/models";
-import { formatInt } from "@/lib/format";
+import { formatApiDate, formatInt } from "@/lib/format";
+import { useMealSave } from "@/lib/mealSave";
 import { NeuDepth } from "@/lib/neu";
 import { invalidateNutrition, qk, queryClient, useFrequentFoods } from "@/lib/query";
 import { FOCUS, HS, INK, VIOLET } from "@/components/home/HomeParts";
@@ -115,14 +116,20 @@ export function QuickAddCard({ today, date }: { today: Today; date: Date }) {
   const [meal, setMeal] = useState<MealType>(() => nextMeal(today.loggedMealTypes, new Date().getHours()) ?? "SNACK");
   const [pendingName, setPendingName] = useState<string | null>(null);
 
+  const mealSave = useMealSave();
+
   const add = useMutation({
-    mutationFn: (food: FrequentFood) =>
-      nutritionApi.addMealItems({
+    mutationFn: (food: FrequentFood) => {
+      const input = {
         date,
         mealType: meal,
         source: "QUICK_ADD",
         items: [{ name: food.name, quantity: food.quantity, unit: food.unit, calories: food.calories, proteinG: food.proteinG, carbsG: food.carbsG, fatG: food.fatG }],
-      }),
+      };
+      return mealSave({ ...input, date: formatApiDate(date) }, (idempotencyKey) =>
+        nutritionApi.addMealItems({ ...input, idempotencyKey }),
+      );
+    },
     onMutate: (food) => setPendingName(food.name),
     onSuccess: (_r, food) => {
       toast.success(`Đã thêm ${food.name} vào ${labelOf(meal)}`);

@@ -117,6 +117,8 @@ export interface AddMealInput {
   imageKey?: string;
   flags?: MealFlag[];
   aiQuality?: number;
+  /** Xem lib/mealSave.ts — backend cũ bỏ qua header này. */
+  idempotencyKey?: string;
 }
 
 export const nutritionApi = {
@@ -153,6 +155,7 @@ export const nutritionApi = {
     return parseMeal(
       await api("/meals", {
         method: "POST",
+        headers: input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : undefined,
         body: {
           date: formatApiDate(input.date),
           mealType: input.mealType,
@@ -200,6 +203,11 @@ export const billingUnavailable = new ApiError(
   "Thanh toán online sắp ra mắt, bạn vui lòng quay lại sau nhé.",
 );
 
+function toCheckoutStatus(r: { status?: string } | null): CheckoutStatus {
+  const s = r?.status;
+  return (s === "PAID" || s === "EXPIRED" || s === "CANCELED" ? s : "PENDING") as CheckoutStatus;
+}
+
 async function billing<T>(call: () => Promise<T>): Promise<T> {
   try {
     return await call();
@@ -217,16 +225,10 @@ export const subscriptionApi = {
   createCheckout: (cycle: BillingCycle, method: PaymentMethod) =>
     billing(async () => parseCheckout(await api("/billing/checkout", { method: "POST", body: { cycle, method } }))),
   checkoutStatus: (id: string) =>
-    billing(async () => {
-      const r = await api<{ status?: string }>(`/billing/checkout/${id}`);
-      const s = r?.status;
-      return (s === "PAID" || s === "EXPIRED" || s === "CANCELED" ? s : "PENDING") as CheckoutStatus;
-    }),
-  async cancelCheckout(id: string) {
-    try {
-      await api<void>(`/billing/checkout/${id}`, { method: "DELETE" });
-    } catch {}
-  },
+    billing(async () => toCheckoutStatus(await api<{ status?: string }>(`/billing/checkout/${id}`))),
+  /** Trả trạng thái SAU khi huỷ: đơn vừa được thanh toán thì là PAID, không phải CANCELED. */
+  cancelCheckout: (id: string) =>
+    billing(async () => toCheckoutStatus(await api<{ status?: string }>(`/billing/checkout/${id}`, { method: "DELETE" }))),
 };
 
 // ── Đánh giá app ────────────────────────────────────────────────────────────

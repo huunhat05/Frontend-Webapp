@@ -38,6 +38,18 @@ export const tokenStorage = {
     write(REFRESH, refreshToken);
   },
   saveEmail: (email: string) => write(EMAIL, email),
+  /** `sub` của access token — chỉ để phân vùng dữ liệu cục bộ theo tài khoản, quyền vẫn do server kiểm. */
+  accountId(): string | null {
+    try {
+      const payload = read(ACCESS)?.split(".")[1];
+      if (!payload) return null;
+      const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+      const sub = (JSON.parse(json) as { sub?: unknown }).sub;
+      return typeof sub === "string" && sub ? sub : null;
+    } catch {
+      return null;
+    }
+  },
   clear() {
     remove(ACCESS);
     remove(REFRESH);

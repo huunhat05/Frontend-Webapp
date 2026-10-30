@@ -15,6 +15,7 @@ import { ProColors, ProIconTile } from "@/components/pro/ProBadge";
 import { CheckoutSteps, PaymentMethodLogo, ProBottomBar, ProNote, ProPage, ProSectionTitle } from "@/components/pro/ProWidgets";
 import { ApiError } from "@/lib/api/client";
 import { subscriptionApi } from "@/lib/api/endpoints";
+import { tokenStorage } from "@/lib/api/tokens";
 import {
   AVAILABLE_PAYMENT_METHODS,
   BILLING,
@@ -45,6 +46,7 @@ function CheckoutBody({ initialCycle }: { initialCycle: BillingCycle }) {
   const price = pricing.plans[cycle];
 
   async function pay() {
+    if (submitting) return;
     setSubmitting(true);
     try {
       const session = await subscriptionApi.createCheckout(cycle, method);
@@ -59,7 +61,7 @@ function CheckoutBody({ initialCycle }: { initialCycle: BillingCycle }) {
       }
       void queryClient.invalidateQueries({ queryKey: qk.plans });
       // Web không có `extra`: chuyển session sang màn chờ qua store.
-      PendingCheckoutStore.save(session);
+      PendingCheckoutStore.save(session, tokenStorage.accountId());
       router.push(Routes.proPayment);
     } catch (e) {
       if (e instanceof ApiError) {

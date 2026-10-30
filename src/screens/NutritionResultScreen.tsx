@@ -34,6 +34,7 @@ import { parseApiDate, formatApiDate } from "@/lib/format";
 import { NeuDepth, NeuTones } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
 import { canGoBack } from "@/lib/navHistory";
+import { useMealSave } from "@/lib/mealSave";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { useAnalysis } from "@/stores/analysis";
 import { useCapture } from "@/stores/capture";
@@ -149,6 +150,7 @@ export function NutritionResultScreen() {
   const [saving, setSaving] = useState(false);
 
   const saved = useRef(false);
+  const mealSave = useMealSave();
   const dateInput = useRef<HTMLInputElement>(null);
   const paywallShownFor = useRef<number | null>(null);
 
@@ -288,10 +290,10 @@ export function NutritionResultScreen() {
   const totalCarbs = items.reduce((s, i) => s + i.carbsG, 0);
 
   const save = async () => {
-    if (saving || items.length === 0) return;
+    if (saving || saved.current || items.length === 0) return;
     setSaving(true);
     try {
-      await nutritionApi.addMealItems({
+      const input = {
         date,
         mealType,
         items: items.map(toInput),
@@ -299,7 +301,10 @@ export function NutritionResultScreen() {
         imageKey: imageKey ?? undefined,
         flags,
         aiQuality: aiQuality ?? undefined,
-      });
+      };
+      await mealSave({ ...input, date: formatApiDate(date) }, (idempotencyKey) =>
+        nutritionApi.addMealItems({ ...input, idempotencyKey }),
+      );
       invalidateNutrition(date);
       toast.success("Đã lưu bữa ăn");
       recordMealSaved();

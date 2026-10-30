@@ -35,6 +35,8 @@ import {
   type SuggestionsResult,
 } from "@/lib/api/models";
 import { invalidateNutrition, markQuotaExhausted, qk, queryClient } from "@/lib/query";
+import { formatApiDate } from "@/lib/format";
+import { useMealSave } from "@/lib/mealSave";
 import { NeuDepth } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
 
@@ -70,6 +72,7 @@ export function SuggestionsSheet({
   const [selected, setSelected] = useState<MealType | null>(null);
   const [added, setAdded] = useState<Set<string>>(new Set());
   const [addingAny, setAddingAny] = useState(false);
+  const mealSave = useMealSave();
   const alive = useRef(true);
   const selectedRef = useRef<MealType | null>(null);
 
@@ -125,7 +128,10 @@ export function SuggestionsSheet({
     if (!selected || addingAny) return;
     setAddingAny(true);
     try {
-      await nutritionApi.addMealItems({ date, mealType: selected, items: [suggestionToInput(s)] });
+      const items = [suggestionToInput(s)];
+      await mealSave({ date: formatApiDate(date), mealType: selected, items }, (idempotencyKey) =>
+        nutritionApi.addMealItems({ date, mealType: selected, items, idempotencyKey }),
+      );
       invalidateNutrition(date);
       if (!alive.current) return;
       setAdded((prev) => new Set(prev).add(s.name));
