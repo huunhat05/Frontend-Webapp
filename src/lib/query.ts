@@ -1,10 +1,10 @@
 // QueryClient dùng chung + query key + hook dữ liệu — thay cho các Riverpod
 // provider (profile, entitlements, home, nutrition, app status).
 
-import { QueryClient, useQuery } from "@tanstack/react-query";
+import { QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { onMaintenance } from "./api/client";
 import { appStatusApi, homeApi, nutritionApi, profileApi, reviewApi, subscriptionApi } from "./api/endpoints";
-import { BENIGN_APP_STATUS, FALLBACK_PRICING, type Entitlements, type PlanPricing, type Quota } from "./api/models";
+import { BENIGN_APP_STATUS, FALLBACK_PRICING, type AppReview, type Entitlements, type HealthProfile, type PlanPricing, type Quota } from "./api/models";
 import { formatApiDate, formatApiMonth } from "./format";
 
 export const queryClient = new QueryClient({
@@ -36,68 +36,124 @@ export const qk = {
 // API nào trả 503 "maintenance" → tải lại status để AppGate chuyển sang màn bảo trì ngay.
 onMaintenance(() => void queryClient.invalidateQueries({ queryKey: qk.appStatus }));
 
+// ── queryOptions: nguồn duy nhất cho key + queryFn + cấu hình (hook, prefetch, fetchQuery dùng chung) ──
+
 /** Lỗi mạng khi lấy status → coi như bình thường, không chặn app. */
-export const useAppStatus = () =>
-  useQuery({
+export const appStatusOptions = () =>
+  queryOptions({
     queryKey: qk.appStatus,
     queryFn: () => appStatusApi.fetch().catch(() => BENIGN_APP_STATUS),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   });
 
-export const useProfile = (enabled = true) =>
-  useQuery({ queryKey: qk.profile, queryFn: profileApi.get, enabled });
+export const profileOptions = () => queryOptions({ queryKey: qk.profile, queryFn: profileApi.get });
 
-export const useEntitlements = (enabled = true) =>
-  useQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements, enabled });
+export const entitlementsOptions = () =>
+  queryOptions({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements });
 
-/**
- * Giá gói theo user (có thể đang giảm lần nạp đầu). Không cache: admin bật/tắt ưu đãi thì
- * lần mở màn kế tiếp / quay lại tab là thấy giá mới. Lỗi (backend cũ) → giá niêm yết.
- */
-export function usePlanPricing(enabled = true): PlanPricing {
-  const { data } = useQuery({
+/** Giá gói: không cache; lỗi (backend cũ) → giá niêm yết. */
+export const plansOptions = () =>
+  queryOptions({
     queryKey: qk.plans,
     queryFn: () => subscriptionApi.plans().catch(() => FALLBACK_PRICING),
-    enabled,
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
   });
+
+export const homeOptions = (today: Date = new Date()) =>
+  queryOptions({ queryKey: qk.home, queryFn: () => homeApi.summary(today) });
+
+export const reviewOptions = () =>
+  queryOptions({ queryKey: qk.review, queryFn: reviewApi.mine, staleTime: 5 * 60_000 });
+
+/** Món hay ăn cho thẻ "Ghi nhanh" ở trang chủ — ít đổi nên cache lâu hơn. */
+export const frequentOptions = () =>
+  queryOptions({ queryKey: qk.frequent, queryFn: () => nutritionApi.frequent(6), staleTime: 5 * 60_000 });
+
+export const dayOptions = (date: Date) =>
+  queryOptions({ queryKey: qk.day(date), queryFn: () => nutritionApi.day(date), placeholderData: (prev) => prev });
+
+export const monthOptions = (month: Date) =>
+  queryOptions({ queryKey: qk.month(month), queryFn: () => nutritionApi.month(month), placeholderData: (prev) => prev });
+
+// ── Hook ──
+
+export const useAppStatus = () => useQuery(appStatusOptions());
+
+export const useProfile = (enabled = true) => useQuery({ ...profileOptions(), enabled });
+
+export const useEntitlements = (enabled = true) => useQuery({ ...entitlementsOptions(), enabled });
+
+/**
+ * Giá gói theo user (có thể đang giảm lần nạp đầu). Không cache: admin bật/tắt ưu đãi thì
+ * lần mở màn kế tiếp / quay lại tab là thấy giá mới.
+ */
+export function usePlanPricing(enabled = true): PlanPricing {
+  const { data } = useQuery({ ...plansOptions(), enabled });
   return data ?? FALLBACK_PRICING;
 }
 
-export const useHomeSummary = (enabled = true) =>
-  useQuery({ queryKey: qk.home, queryFn: () => homeApi.summary(new Date()), enabled });
+export const useHomeSummary = (enabled = true) => useQuery({ ...homeOptions(), enabled });
 
-export const useMyReview = (enabled = true) =>
-  useQuery({ queryKey: qk.review, queryFn: reviewApi.mine, enabled, staleTime: 5 * 60_000 });
+export const useMyReview = (enabled = true) => useQuery({ ...reviewOptions(), enabled });
 
-/** Món hay ăn cho thẻ "Ghi nhanh" ở trang chủ — ít đổi nên cache lâu hơn. */
-export const useFrequentFoods = () =>
-  useQuery({ queryKey: qk.frequent, queryFn: () => nutritionApi.frequent(6), staleTime: 5 * 60_000 });
+export const useFrequentFoods = () => useQuery(frequentOptions());
 
-export const useNutritionDay = (date: Date) =>
-  useQuery({ queryKey: qk.day(date), queryFn: () => nutritionApi.day(date), placeholderData: (prev) => prev });
+export const useNutritionDay = (date: Date) => useQuery(dayOptions(date));
 
-export const useNutritionMonth = (month: Date) =>
-  useQuery({ queryKey: qk.month(month), queryFn: () => nutritionApi.month(month), placeholderData: (prev) => prev });
+export const useNutritionMonth = (month: Date) => useQuery(monthOptions(month));
 
 /** Tải sẵn dữ liệu các tab chính (gọi khi vào khung tab) — lần đầu mở tab không phải chờ mạng. */
 export function prefetchTabData() {
   const today = new Date();
-  void queryClient.prefetchQuery({ queryKey: qk.home, queryFn: () => homeApi.summary(today) });
-  void queryClient.prefetchQuery({ queryKey: qk.profile, queryFn: profileApi.get });
-  void queryClient.prefetchQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements });
-  void queryClient.prefetchQuery({ queryKey: qk.day(today), queryFn: () => nutritionApi.day(today) });
+  void queryClient.prefetchQuery(homeOptions(today));
+  void queryClient.prefetchQuery(profileOptions());
+  void queryClient.prefetchQuery(entitlementsOptions());
+  void queryClient.prefetchQuery(dayOptions(today));
 }
 
-/** Sau khi thêm/sửa/xoá bữa ăn: làm mới ngày đó, tháng, home và quota. */
-export function invalidateNutrition(date?: Date) {
-  if (date) queryClient.invalidateQueries({ queryKey: qk.day(date) });
-  else queryClient.invalidateQueries({ queryKey: qk.dayAll });
-  queryClient.invalidateQueries({ queryKey: qk.monthAll });
-  queryClient.invalidateQueries({ queryKey: qk.home });
+/** Tải sẵn một ngày (ngày liền kề ở màn Stats). */
+export const prefetchDay = (date: Date) => void queryClient.prefetchQuery(dayOptions(date));
+
+// ── Helper cache: component/store không tự dựng key ──
+
+/**
+ * Sau khi thêm/sửa/xoá bữa ăn: làm mới ngày đó (hoặc mọi ngày), tháng, home.
+ * Promise chỉ chờ phần ngày (như refreshNutritionDay cũ) để sheet đóng ngay khi ngày đã về;
+ * tháng + home làm mới ngầm.
+ */
+export function invalidateNutrition(date?: Date): Promise<void> {
+  const day = queryClient.invalidateQueries({ queryKey: date ? qk.day(date) : qk.dayAll });
+  void queryClient.invalidateQueries({ queryKey: qk.monthAll });
+  void queryClient.invalidateQueries({ queryKey: qk.home });
+  return day;
+}
+
+/** Đánh dấu ngày là stale nhưng chưa tải lại: quay lại ngày đã xem thì hiện cache, tải ngầm khi mount. */
+export const markDayStale = (date: Date) =>
+  void queryClient.invalidateQueries({ queryKey: qk.day(date), refetchType: "none" });
+
+export const invalidateMonth = (month: Date) => queryClient.invalidateQueries({ queryKey: qk.month(month) });
+export const invalidateMonthAll = () => queryClient.invalidateQueries({ queryKey: qk.monthAll });
+export const invalidateHome = () => queryClient.invalidateQueries({ queryKey: qk.home });
+export const invalidateProfile = () => queryClient.invalidateQueries({ queryKey: qk.profile });
+export const invalidateEntitlements = () => queryClient.invalidateQueries({ queryKey: qk.entitlements });
+export const invalidateFrequent = () => queryClient.invalidateQueries({ queryKey: qk.frequent });
+export const invalidatePlans = () => queryClient.invalidateQueries({ queryKey: qk.plans });
+
+export const setProfileCache = (profile: HealthProfile) => queryClient.setQueryData(qk.profile, profile);
+
+/** Tải lại quota ngay (bỏ qua staleTime) — sau thanh toán thành công. */
+export const refetchEntitlements = () => queryClient.fetchQuery({ ...entitlementsOptions(), staleTime: 0 });
+
+/** Đánh giá của mình: undefined = chưa có trong cache. */
+export const getReviewCache = () => queryClient.getQueryData<AppReview | null>(qk.review);
+export const fetchReview = () => queryClient.fetchQuery({ queryKey: qk.review, queryFn: reviewApi.mine });
+export async function setReviewCache(review: AppReview) {
+  await queryClient.cancelQueries({ queryKey: qk.review });
+  queryClient.setQueryData(qk.review, review);
 }
 
 export type AiFeature = "photo" | "suggestion" | "coach";

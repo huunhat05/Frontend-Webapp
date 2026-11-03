@@ -10,7 +10,7 @@ import { create } from "zustand";
 import { ApiError } from "@/lib/api/client";
 import { nutritionApi } from "@/lib/api/endpoints";
 import type { FoodAnalysisResult, MealType } from "@/lib/api/models";
-import { markQuotaExhausted, qk, queryClient } from "@/lib/query";
+import { invalidateEntitlements, markQuotaExhausted } from "@/lib/query";
 import { useCapture } from "./capture";
 
 export type AnalysisStatus = "analyzing" | "success" | "noFood" | "error";
@@ -65,7 +65,7 @@ export const useAnalysis = create<AnalysisState>((set, get) => ({
       .analyzeImage(blob, { note, mealType })
       .then((result) => {
         // Cập nhật "còn x lượt" — chạy ngầm.
-        queryClient.invalidateQueries({ queryKey: qk.entitlements });
+        void invalidateEntitlements();
         finish({ status: result.food ? "success" : "noFood", result });
       })
       .catch((e: unknown) => {

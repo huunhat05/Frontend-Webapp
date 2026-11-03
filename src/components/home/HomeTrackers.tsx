@@ -13,7 +13,7 @@ import { profileApi } from "@/lib/api/endpoints";
 import type { HomeSummary } from "@/lib/api/models";
 import { formatApiDate, formatInt, parseApiDate } from "@/lib/format";
 import { NeuDepth, NeuTones, withAlpha } from "@/lib/neu";
-import { invalidateNutrition, qk, queryClient } from "@/lib/query";
+import { invalidateNutrition, invalidateProfile } from "@/lib/query";
 import { Bar, FOCUS, HS } from "@/components/home/HomeParts";
 import {
   fmtKg,
@@ -157,8 +157,8 @@ function WeightInput({ date, onDone, autoFocus }: { date: string; onDone: () => 
     mutationFn: async (kg: number) => profileApi.updateWeight(parseApiDate(date || formatApiDate(new Date())), kg),
     onSuccess: async () => {
       // Làm mới hồ sơ (cân nặng hồ sơ có thể đổi), ngày/tháng và home (nhiệm vụ cân nặng).
-      await queryClient.invalidateQueries({ queryKey: qk.profile });
-      invalidateNutrition();
+      await invalidateProfile();
+      void invalidateNutrition();
       toast.success("Đã lưu cân nặng.");
       onDone();
     },

@@ -8,7 +8,7 @@ import { Icon, type IconName } from "@/components/icons/Icon";
 import { NeuCard, NeuIconButton } from "@/components/neu";
 import { useElementWidth } from "@/components/pro/useElementWidth";
 import { ApiError } from "@/lib/api/client";
-import { qk, queryClient, useNutritionMonth } from "@/lib/query";
+import { invalidateMonth, useNutritionMonth } from "@/lib/query";
 import { WIDE_CONTENT_WIDTH, monthKey } from "./statsUtil";
 import { Colors } from "@/lib/colors";
 import { T } from "./monthLevels";
@@ -71,7 +71,7 @@ export function MonthOverview({ month, selectedDate, onMonthChanged, onDaySelect
         icon="cloud_off_rounded"
         message={e instanceof ApiError ? e.friendlyMessage : "Không tải được dữ liệu tháng này."}
         actionLabel="Thử lại"
-        onAction={() => void queryClient.invalidateQueries({ queryKey: qk.month(key) })}
+        onAction={() => void invalidateMonth(key)}
       />
     );
   } else if (!data) {

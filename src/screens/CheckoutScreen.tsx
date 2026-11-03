@@ -27,7 +27,7 @@ import {
 } from "@/lib/api/models";
 import { formatVnd } from "@/lib/format";
 import { NeuTones } from "@/lib/neu";
-import { qk, queryClient, usePlanPricing } from "@/lib/query";
+import { invalidatePlans, usePlanPricing } from "@/lib/query";
 import { Routes } from "@/lib/routes";
 import { Colors } from "@/lib/colors";
 
@@ -60,7 +60,7 @@ function CheckoutBody({ initialCycle }: { initialCycle: BillingCycle }) {
           "info_outline_rounded",
         );
       }
-      void queryClient.invalidateQueries({ queryKey: qk.plans });
+      void invalidatePlans();
       // Web không có `extra`: chuyển session sang màn chờ qua store.
       PendingCheckoutStore.save(session, tokenStorage.accountId());
       router.push(Routes.proPayment);

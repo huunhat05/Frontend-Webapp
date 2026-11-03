@@ -22,7 +22,7 @@ import { subscriptionApi } from "@/lib/api/endpoints";
 import { tokenStorage } from "@/lib/api/tokens";
 import type { CheckoutSession } from "@/lib/api/models";
 import { NeuTones } from "@/lib/neu";
-import { qk, queryClient } from "@/lib/query";
+import { refetchEntitlements } from "@/lib/query";
 import { Routes } from "@/lib/routes";
 import { Colors } from "@/lib/colors";
 
@@ -51,7 +51,7 @@ export function PaymentScreen() {
         PendingCheckoutStore.clear(stored.id);
         if (st === "PAID") {
           try {
-            await queryClient.fetchQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements, staleTime: 0 });
+            await refetchEntitlements();
           } catch {}
           if (alive) router.replace(`${Routes.proSuccess}?cycle=${stored.cycle}`);
           return;

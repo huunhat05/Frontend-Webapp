@@ -8,7 +8,7 @@ import { ApiError } from "@/lib/api/client";
 import { profileApi } from "@/lib/api/endpoints";
 import type { ActivityLevel, Gender, Goal, HealthProfile, NutritionTargets } from "@/lib/api/models";
 import { formatApiDate, parseApiDate } from "@/lib/format";
-import { invalidateNutrition, qk, queryClient } from "@/lib/query";
+import { invalidateNutrition, setProfileCache } from "@/lib/query";
 import { showDobPicker } from "./DobPickerDialog";
 
 export type FieldKey = "name" | "dob" | "gender" | "height" | "weight" | "activity" | "goal" | "target";
@@ -134,9 +134,9 @@ export function useProfileDraft(profile: HealthProfile | null) {
         goal,
         targetWeightKg: targetText === "" ? null : parseNum(targetText),
       });
-      queryClient.setQueryData(qk.profile, updated);
+      setProfileCache(updated);
       // Mục tiêu dinh dưỡng đổi → làm mới trang chủ + nhật ký.
-      invalidateNutrition();
+      void invalidateNutrition();
       setSavedTargets(updated.targets);
     } catch (e) {
       toast.error(e instanceof ApiError ? e.friendlyMessage : "Có lỗi xảy ra, vui lòng thử lại.");

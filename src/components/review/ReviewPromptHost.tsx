@@ -5,8 +5,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { reviewApi } from "@/lib/api/endpoints";
-import { qk, queryClient } from "@/lib/query";
+import { fetchReview } from "@/lib/query";
 import { isReviewPromptEligible, markReviewed, reviewPromptEmail, useReviewPromptDue } from "@/lib/reviewPrompt";
 import { Routes } from "@/lib/routes";
 import { useOverlays } from "@/components/overlay/overlay";
@@ -26,8 +25,7 @@ export function ReviewPromptHost() {
     const t = setTimeout(async () => {
       const email = reviewPromptEmail();
       // Đã đánh giá ở máy khác → ghi nhận, không hỏi.
-      const mine = await queryClient
-        .fetchQuery({ queryKey: qk.review, queryFn: reviewApi.mine })
+      const mine = await fetchReview()
         .catch(() => undefined);
       if (cancelled || reviewPromptEmail() !== email) return;
       if (mine === undefined) return; // lỗi mạng: lần lưu sau thử lại

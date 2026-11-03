@@ -15,7 +15,7 @@ import { CoachMessageList } from "@/components/coach/CoachMessageList";
 import { confirmClearHistory, copyReply } from "@/components/coach/coachActions";
 import { useInnerHeight, useVvHeight, useVvTop } from "@/components/coach/useCoachViewport";
 import { isPro as isProPlan, type CoachMessage } from "@/lib/api/models";
-import { markQuotaExhausted, qk, queryClient, useEntitlements } from "@/lib/query";
+import { invalidateEntitlements, markQuotaExhausted, useEntitlements } from "@/lib/query";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { useCoach } from "@/stores/coach";
 import { useCoachDraft } from "@/stores/coachDraft";
@@ -104,7 +104,7 @@ export function AiCoachScreen() {
         markQuotaExhausted("coach");
         void showPaywall("coachLimit", router.push);
       } else {
-        queryClient.invalidateQueries({ queryKey: qk.entitlements });
+        void invalidateEntitlements();
       }
     },
     [router],

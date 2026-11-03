@@ -218,7 +218,7 @@ export function useMealReview() {
       await mealSave({ ...input, date: formatApiDate(date) }, (idempotencyKey) =>
         nutritionApi.addMealItems({ ...input, idempotencyKey }),
       );
-      invalidateNutrition(date);
+      void invalidateNutrition(date);
       toast.success("Đã lưu bữa ăn");
       recordMealSaved();
       saved.current = true;

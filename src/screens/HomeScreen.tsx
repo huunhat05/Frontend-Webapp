@@ -6,7 +6,7 @@
 // Dữ liệu: GET /home (useHomeSummary) + /nutrition (hôm nay) + /nutrition/month (tháng này & trước).
 
 import { ApiError } from "@/lib/api/client";
-import { qk, queryClient, useHomeSummary } from "@/lib/query";
+import { invalidateHome, useHomeSummary } from "@/lib/query";
 import { BOTTOM_NAV_SPACE } from "@/components/nav/MainShell";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { HomeAppBar } from "@/components/home/HomeAppBar";
@@ -26,7 +26,7 @@ export function HomeScreen() {
     content = (
       <HomeError
         message={e instanceof ApiError ? e.friendlyMessage : "Không tải được dữ liệu, vui lòng thử lại."}
-        onRetry={() => queryClient.invalidateQueries({ queryKey: qk.home })}
+        onRetry={() => invalidateHome()}
       />
     );
   } else {

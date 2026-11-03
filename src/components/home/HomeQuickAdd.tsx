@@ -15,7 +15,7 @@ import type { FrequentFood, HomeSummary, MealType } from "@/lib/api/models";
 import { formatApiDate, formatInt } from "@/lib/format";
 import { useMealSave } from "@/lib/mealSave";
 import { NeuDepth } from "@/lib/neu";
-import { invalidateNutrition, qk, queryClient, useFrequentFoods } from "@/lib/query";
+import { invalidateFrequent, invalidateNutrition, useFrequentFoods } from "@/lib/query";
 import { FOCUS, HS } from "@/components/home/HomeParts";
 import { Skel } from "@/components/home/HomeSkeleton";
 import { nextMeal } from "@/components/home/homeLogic";
@@ -133,8 +133,8 @@ export function QuickAddCard({ today, date }: { today: Today; date: Date }) {
     onMutate: (food) => setPendingName(food.name),
     onSuccess: (_r, food) => {
       toast.success(`Đã thêm ${food.name} vào ${labelOf(meal)}`);
-      invalidateNutrition(date);
-      void queryClient.invalidateQueries({ queryKey: qk.frequent });
+      void invalidateNutrition(date);
+      void invalidateFrequent();
     },
     onError: (e) => toast.error(errorMessage(e)),
     onSettled: () => setPendingName(null),

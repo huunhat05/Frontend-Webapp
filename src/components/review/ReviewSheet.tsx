@@ -17,7 +17,7 @@ import { errorMessage } from "@/lib/api/client";
 import { reviewApi } from "@/lib/api/endpoints";
 import type { AppReview } from "@/lib/api/models";
 import { APP_VERSION } from "@/lib/appInfo";
-import { qk, queryClient } from "@/lib/query";
+import { fetchReview, getReviewCache, setReviewCache } from "@/lib/query";
 import { AttachmentGrid, useReviewAttachments } from "./ReviewImages";
 import { markPrompted, markReviewed, reviewPromptEmail } from "@/lib/reviewPrompt";
 import { Colors } from "@/lib/colors";
@@ -58,7 +58,7 @@ export function showReviewSheet({ mode }: { mode: ReviewSheetMode }): Promise<vo
 
 export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose: () => void }) {
   // Đánh giá cũ: lấy từ cache nếu Hồ sơ đã tải, không thì gọi API.
-  const cached = queryClient.getQueryData<AppReview | null>(qk.review);
+  const cached = getReviewCache();
   const [existing, setExisting] = useState<AppReview | null | undefined>(cached);
   const [rating, setRating] = useState(cached?.rating ?? 0);
   const [tags, setTags] = useState<string[]>(() => splitComment(cached?.comment ?? null).tags);
@@ -74,8 +74,7 @@ export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose:
     alive.current = true;
     if (cached === undefined) {
       const email = reviewPromptEmail();
-      queryClient
-        .fetchQuery({ queryKey: qk.review, queryFn: reviewApi.mine })
+      fetchReview()
         .then((r) => {
           if (!alive.current) return;
           setExisting(r);
@@ -123,8 +122,7 @@ export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose:
       const r = await reviewApi.submit(rating, text, APP_VERSION, attach.keys);
       // Đã đăng xuất / đổi tài khoản trong lúc gửi → không ghi cache, cờ của người khác.
       if (reviewPromptEmail() !== email) return;
-      await queryClient.cancelQueries({ queryKey: qk.review });
-      queryClient.setQueryData(qk.review, r ?? { rating, comment: text || null, images: [], updatedAt: null });
+      await setReviewCache(r ?? { rating, comment: text || null, images: [], updatedAt: null });
       markReviewed(email);
       if (alive.current) setDone(rating);
       else toast.success("Cảm ơn bạn đã đánh giá Snaf!");

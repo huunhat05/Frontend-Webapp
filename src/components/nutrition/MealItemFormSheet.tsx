@@ -8,7 +8,7 @@ import { useRef, useState } from "react";
 import { NeuButton, NeuTextField } from "@/components/neu";
 import { showSheet } from "@/components/overlay/overlay";
 import { toast } from "@/components/Toast";
-import { refreshNutritionDay } from "@/components/stats/refresh";
+import { invalidateNutrition } from "@/lib/query";
 import { fmtNum as fmtInt, parseDecimal } from "@/components/stats/statsUtil";
 import { errorMessage } from "@/lib/api/client";
 import { nutritionApi } from "@/lib/api/endpoints";
@@ -165,7 +165,7 @@ export function MealItemFormSheet({
           nutritionApi.addMealItems({ date: selectedDate, mealType: meal.type, eatenTime, items: [input], idempotencyKey }),
         );
       }
-      await refreshNutritionDay(selectedDate);
+      await invalidateNutrition(selectedDate);
       onClose();
     } catch (e) {
       toast.error(errorMessage(e));
@@ -178,7 +178,7 @@ export function MealItemFormSheet({
     setDeleting(true);
     try {
       await nutritionApi.deleteMealItem(meal.id as string, existingItem.id);
-      await refreshNutritionDay(selectedDate);
+      await invalidateNutrition(selectedDate);
       onClose();
     } catch (e) {
       toast.error(errorMessage(e));

@@ -16,7 +16,7 @@ import { subscriptionApi } from "@/lib/api/endpoints";
 import { tokenStorage } from "@/lib/api/tokens";
 import { localDeadline, PAYMENT_METHOD, type CheckoutSession, type CheckoutStatus } from "@/lib/api/models";
 import { NeuTones } from "@/lib/neu";
-import { qk, queryClient } from "@/lib/query";
+import { refetchEntitlements } from "@/lib/query";
 import { Routes } from "@/lib/routes";
 import { canExportQr, renderQrPng, saveQrImage } from "@/lib/qrExport";
 import { Colors } from "@/lib/colors";
@@ -115,7 +115,7 @@ export function usePaymentCheckout(s: CheckoutSession) {
         PendingCheckoutStore.clear(s.id);
         closeCancelDialog();
         try {
-          await queryClient.fetchQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements, staleTime: 0 });
+          await refetchEntitlements();
         } catch {}
         if (!m.unmounted) router.replace(`${Routes.proSuccess}?cycle=${s.cycle}`);
         return;
@@ -179,7 +179,7 @@ export function usePaymentCheckout(s: CheckoutSession) {
         // Tiền về đúng lúc bấm huỷ → server giữ đơn đã thanh toán, không phải huỷ.
         m.paid = true;
         try {
-          await queryClient.fetchQuery({ queryKey: qk.entitlements, queryFn: subscriptionApi.entitlements, staleTime: 0 });
+          await refetchEntitlements();
         } catch {}
         if (!m.unmounted) router.replace(`${Routes.proSuccess}?cycle=${s.cycle}`);
         return;

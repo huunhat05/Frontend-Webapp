@@ -4,7 +4,7 @@ import { toast } from "@/components/Toast";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import { nutritionApi } from "@/lib/api/endpoints";
 import { suggestionToInput, type MealType, type NutritionSuggestion, type SuggestionsResult } from "@/lib/api/models";
-import { invalidateNutrition, markQuotaExhausted, qk, queryClient } from "@/lib/query";
+import { invalidateEntitlements, invalidateNutrition, markQuotaExhausted } from "@/lib/query";
 import { formatApiDate } from "@/lib/format";
 import { useMealSave } from "@/lib/mealSave";
 
@@ -36,7 +36,7 @@ export function useSuggestions(date: Date) {
         setSelected(r.mealType ?? mealType ?? null);
         setStatus("loaded");
         setAdded(new Set());
-        if (!r.cached) queryClient.invalidateQueries({ queryKey: qk.entitlements });
+        if (!r.cached) void invalidateEntitlements();
       } catch (e) {
         if (!alive.current) return;
         setError(e instanceof ApiError ? e : new ApiError("unknown_error", "Có lỗi xảy ra, vui lòng thử lại."));
@@ -77,7 +77,7 @@ export function useSuggestions(date: Date) {
       await mealSave({ date: formatApiDate(date), mealType: selected, items }, (idempotencyKey) =>
         nutritionApi.addMealItems({ date, mealType: selected, items, idempotencyKey }),
       );
-      invalidateNutrition(date);
+      void invalidateNutrition(date);
       if (!alive.current) return;
       setAdded((prev) => new Set(prev).add(s.name));
       toast.success(`Đã thêm "${s.name}" vào nhật ký`);

@@ -14,7 +14,6 @@ import { showMealItemFormSheet } from "@/components/nutrition/MealItemFormSheet"
 import { showSuggestionsSheet } from "@/components/nutrition/SuggestionsSheet";
 import { showPaywall } from "@/components/pro/Paywall";
 import { MonthOverview } from "@/components/stats/MonthOverview";
-import { refreshNutritionDay } from "@/components/stats/refresh";
 import {
   DailySummaryCard,
   DaySwitchFade,
@@ -31,10 +30,10 @@ import { fmtNum, monthKey, parseDecimal, WIDE_CONTENT_WIDTH } from "@/components
 import { useElementWidth } from "@/components/pro/useElementWidth";
 import { toast } from "@/components/Toast";
 import { ApiError, errorMessage } from "@/lib/api/client";
-import { nutritionApi, profileApi } from "@/lib/api/endpoints";
+import { profileApi } from "@/lib/api/endpoints";
 import { canViewDate, type MealEntry, type MealItem } from "@/lib/api/models";
 import { sameDay, startOfDay } from "@/lib/format";
-import { qk, queryClient, useEntitlements, useNutritionDay } from "@/lib/query";
+import { invalidateMonthAll, invalidateNutrition, invalidateProfile, markDayStale, prefetchDay, useEntitlements, useNutritionDay } from "@/lib/query";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { Colors } from "@/lib/colors";
 
@@ -79,7 +78,7 @@ export function StatsScreen() {
     try {
       await profileApi.updateWeight(date, value);
       // Refresh cả hồ sơ (health_profiles.weight_kg có thể đổi) lẫn ngày đang xem.
-      await Promise.all([queryClient.invalidateQueries({ queryKey: qk.profile }), refreshNutritionDay(date)]);
+      await Promise.all([invalidateProfile(), invalidateNutrition(date)]);
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -97,7 +96,7 @@ export function StatsScreen() {
       }
       const next = startOfDay(date);
       // Quay lại ngày đã xem: hiện cache ngay, tải lại ngầm để luôn đúng.
-      void queryClient.invalidateQueries({ queryKey: qk.day(next), refetchType: "none" });
+      markDayStale(next);
       setSelectedDate(next);
     },
     [ent, router.push],
@@ -127,7 +126,7 @@ export function StatsScreen() {
     for (const delta of [-1, 1]) {
       const d = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + delta);
       if (ent && !canViewDate(ent, d)) continue;
-      void queryClient.prefetchQuery({ queryKey: qk.day(d), queryFn: () => nutritionApi.day(d) });
+      prefetchDay(d);
     }
   }, [loadedOk, selectedDate, ent]);
 
@@ -136,7 +135,7 @@ export function StatsScreen() {
     if (mode === "month") {
       // Mở lịch ở tháng của ngày đang xem; tải lại để thấy món vừa thêm/sửa.
       setMonthCursor(monthKey(selectedDate));
-      void queryClient.invalidateQueries({ queryKey: qk.monthAll });
+      void invalidateMonthAll();
     }
     setViewMode(mode);
   };
