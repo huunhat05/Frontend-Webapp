@@ -6,7 +6,7 @@ import { recordMealSaved } from "@/lib/reviewPrompt";
 import { showSheet } from "@/components/overlay/overlay";
 import { showPaywall } from "@/components/pro/Paywall";
 import { DebouncedRequestRunner } from "./debouncedRequestRunner";
-import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { nutritionApi } from "@/lib/api/endpoints";
 import type { MealFlag, MealItemInput, MealScore, MealType } from "@/lib/api/models";
 import { invalidateNutrition } from "@/lib/query";
@@ -224,7 +224,7 @@ export function useMealReview() {
       saved.current = true;
       router.replace(Routes.mainHome);
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.friendlyMessage : "Có lỗi xảy ra, vui lòng thử lại.");
+      toast.error(errorMessage(e));
     } finally {
       setSaving(false);
     }

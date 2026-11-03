@@ -214,8 +214,8 @@ async function refreshTokens(failedAccessToken: string | null): Promise<RefreshR
   return run();
 }
 
-/** Gọi API, trả `result` của envelope (có thể null). */
-export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+/** Gọi API, trả `result` của envelope hoặc null khi không có dữ liệu (204 / result null). */
+async function request(path: string, opts: RequestOptions): Promise<unknown> {
   const usedToken = tokenStorage.accessToken();
   let resp = await send(path, opts, usedToken);
 
@@ -239,11 +239,26 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     if (resp.status === 503 && err.code === "maintenance") signalMaintenance();
     throw err;
   }
-  if (resp.status === 204) return null as T;
+  if (resp.status === 204) return null;
   try {
-    const data = (await resp.json()) as { result?: T };
-    return (data.result ?? null) as T;
+    const data = (await resp.json()) as { result?: unknown };
+    return data.result ?? null;
   } catch {
-    return null as T;
+    return null;
   }
+}
+
+/** Endpoint trả dữ liệu. Giữ hành vi cũ: thiếu dữ liệu vẫn trả null lúc chạy. */
+export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  return (await request(path, opts)) as T;
+}
+
+/** Endpoint có thể không có dữ liệu (vd GET /reviews/me khi chưa đánh giá). */
+export async function apiNullable<T>(path: string, opts: RequestOptions = {}): Promise<T | null> {
+  return (await request(path, opts)) as T | null;
+}
+
+/** Endpoint không trả dữ liệu (xoá, đăng xuất, gửi OTP...). */
+export async function apiVoid(path: string, opts: RequestOptions = {}): Promise<void> {
+  await request(path, opts);
 }

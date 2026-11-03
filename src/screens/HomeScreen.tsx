@@ -5,7 +5,7 @@
 // nhiệm vụ → nhận xét AI Coach → chuỗi tuần / nước / cân nặng / tổng kết tuần → thành tích.
 // Dữ liệu: GET /home (useHomeSummary) + /nutrition (hôm nay) + /nutrition/month (tháng này & trước).
 
-import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { invalidateHome, useHomeSummary } from "@/lib/query";
 import { BOTTOM_NAV_SPACE } from "@/components/nav/MainShell";
 import { useBreakpoint } from "@/lib/useBreakpoint";
@@ -25,7 +25,7 @@ export function HomeScreen() {
     const e = home.error;
     content = (
       <HomeError
-        message={e instanceof ApiError ? e.friendlyMessage : "Không tải được dữ liệu, vui lòng thử lại."}
+        message={errorMessage(e, "Không tải được dữ liệu, vui lòng thử lại.")}
         onRetry={() => invalidateHome()}
       />
     );

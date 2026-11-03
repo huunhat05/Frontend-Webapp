@@ -1,7 +1,7 @@
 // Các lời gọi backend — port từ lib/data/repositories của app Flutter. Chỉ
 // gọi API hiện có của backend, không thêm endpoint mới.
 
-import { api, ApiError } from "./client";
+import { api, apiNullable, apiVoid, ApiError } from "./client";
 import { tokenStorage } from "./tokens";
 import {
   type BillingCycle,
@@ -44,14 +44,14 @@ interface TokenResult {
 export const authApi = {
   async register(email: string, password: string, extra: { fullName?: string; dob?: string; gender?: string } = {}) {
     // Tài khoản được tạo ngay ở bước này (chờ OTP) → gắn nguồn quảng cáo tại đây.
-    await api<void>("/auth/register", {
+    await apiVoid("/auth/register", {
       method: "POST",
       body: { email, password, ...extra, attribution: pendingAttribution() },
     });
     clearAttribution();
   },
-  verifyOtp: (email: string, otp: string) => api<void>("/auth/verify-otp", { method: "POST", body: { email, otp } }),
-  resendOtp: (email: string) => api<void>("/auth/resend-otp", { method: "POST", body: { email } }),
+  verifyOtp: (email: string, otp: string) => apiVoid("/auth/verify-otp", { method: "POST", body: { email, otp } }),
+  resendOtp: (email: string) => apiVoid("/auth/resend-otp", { method: "POST", body: { email } }),
   async login(email: string, password: string) {
     // Tài khoản cũ đăng nhập sau khi bấm link chiến dịch → gắn nguồn để tính "người dùng cũ quay lại".
     const r = await api<TokenResult>("/auth/login", {
@@ -72,17 +72,17 @@ export const authApi = {
     tokenStorage.saveTokens(r.accessToken, r.refreshToken);
     if (email) tokenStorage.saveEmail(email);
   },
-  forgotPassword: (email: string) => api<void>("/auth/forgot-password", { method: "POST", body: { email } }),
+  forgotPassword: (email: string) => apiVoid("/auth/forgot-password", { method: "POST", body: { email } }),
   resetPassword: (email: string, otp: string, newPassword: string) =>
-    api<void>("/auth/reset-password", { method: "POST", body: { email, otp, newPassword } }),
+    apiVoid("/auth/reset-password", { method: "POST", body: { email, otp, newPassword } }),
   changePassword: (currentPassword: string, newPassword: string) =>
-    api<void>("/auth/change-password", { method: "POST", body: { currentPassword, newPassword } }),
+    apiVoid("/auth/change-password", { method: "POST", body: { currentPassword, newPassword } }),
   /** Best-effort: lỗi mạng vẫn xoá token cục bộ. */
   async logout() {
     const refreshToken = tokenStorage.refreshToken();
     if (refreshToken) {
       try {
-        await api<void>("/auth/logout", { method: "POST", body: { refreshToken } });
+        await apiVoid("/auth/logout", { method: "POST", body: { refreshToken } });
       } catch {}
     }
     tokenStorage.clear();
@@ -137,7 +137,7 @@ export const nutritionApi = {
     return parseAnalysis(await api("/meals/analyze", { method: "POST", body: form, timeoutMs: 75000 }));
   },
   async scoreMeal(mealType: MealType, items: MealItemInput[], flags?: MealFlag[], aiQuality?: number) {
-    const r = await api("/meals/score", {
+    const r = await apiNullable("/meals/score", {
       method: "POST",
       body: { mealType, items, ...(flags ? { flags } : {}), ...(aiQuality != null ? { aiQuality } : {}) },
     });
@@ -145,7 +145,7 @@ export const nutritionApi = {
   },
   /** Món ăn hay ghi trong 60 ngày gần nhất (≥ 2 lần), để ghi lại bằng 1 chạm. */
   async frequent(limit = 6) {
-    const r = await api("/meals/frequent", { query: { limit } });
+    const r = await apiNullable("/meals/frequent", { query: { limit } });
     return Array.isArray(r) ? r.map(parseFrequentFood) : [];
   },
   async suggestions(date: Date, mealType?: MealType | null, refresh = false) {
@@ -181,7 +181,7 @@ export const nutritionApi = {
     parseMeal(await api(`/meals/${mealId}/items/${itemId}`, { method: "PUT", body: item })),
   deleteMealItem: async (mealId: string, itemId: string) =>
     parseMeal(await api(`/meals/${mealId}/items/${itemId}`, { method: "DELETE" })),
-  deleteMeal: (mealId: string) => api<void>(`/meals/${mealId}`, { method: "DELETE" }),
+  deleteMeal: (mealId: string) => apiVoid(`/meals/${mealId}`, { method: "DELETE" }),
 };
 
 // ── Coach ───────────────────────────────────────────────────────────────────
@@ -198,7 +198,7 @@ export const coachApi = {
       remainingToday: typeof r.remainingToday === "number" ? r.remainingToday : 0,
     };
   },
-  clear: () => api<void>("/coach/messages", { method: "DELETE" }),
+  clear: () => apiVoid("/coach/messages", { method: "DELETE" }),
 };
 
 // ── Subscription / billing ──────────────────────────────────────────────────
@@ -239,19 +239,19 @@ export const subscriptionApi = {
 // ── Đánh giá app ────────────────────────────────────────────────────────────
 
 export const reviewApi = {
-  mine: async () => parseReview(await api("/reviews/me")),
+  mine: async () => parseReview(await apiNullable("/reviews/me")),
   /** Upload 1 ảnh tạm (key tmp/...) — chỉ gắn vào đánh giá khi gửi kèm imageKeys. */
   async uploadImage(image: Blob) {
     const form = new FormData();
     form.append("image", image, `review_${Date.now()}.jpg`);
-    const r = parseReviewImage(await api("/reviews/me/images", { method: "POST", body: form, timeoutMs: 45000 }));
+    const r = parseReviewImage(await apiNullable("/reviews/me/images", { method: "POST", body: form, timeoutMs: 45000 }));
     if (!r) throw new ApiError("unknown_error", "Không tải được ảnh lên, vui lòng thử lại.");
     return r;
   },
   /** Mỗi tài khoản 1 đánh giá — gửi lại là ghi đè. imageKeys là danh sách ảnh cuối cùng (≤ 3). */
   submit: async (rating: number, comment: string, appVersion: string, imageKeys: string[]) =>
     parseReview(
-      await api("/reviews/me", {
+      await apiNullable("/reviews/me", {
         method: "PUT",
         body: { rating, comment: comment.trim() || null, appVersion, platform: "web", imageKeys },
       }),

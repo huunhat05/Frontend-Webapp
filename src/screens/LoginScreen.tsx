@@ -74,7 +74,7 @@ function LoginBody() {
         router.push(`${Routes.authVerifyOtp}?email=${encodeURIComponent(email.trim())}`);
         return;
       }
-      toast.error(e instanceof ApiError ? e.friendlyMessage : GENERIC_ERROR);
+      toast.error(errorMessage(e));
     } finally {
       setLoading(false);
     }

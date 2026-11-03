@@ -116,7 +116,7 @@ export function StatsScreen() {
     setSelectedDate(back);
     const e = day.error;
     if (e instanceof ApiError && e.code === "pro_required") void showPaywall("history", router.push);
-    else toast.error(e instanceof ApiError ? e.friendlyMessage : "Không tải được dữ liệu ngày này, vui lòng thử lại.");
+    else toast.error(errorMessage(e, "Không tải được dữ liệu ngày này, vui lòng thử lại."));
   }, [day.isError, day.error, selectedDate, router.push]);
 
   // Tải trước ngày liền kề để bấm sang là có dữ liệu ngay.
@@ -155,7 +155,7 @@ export function StatsScreen() {
   if (!data) {
     content = day.isError ? (
       <ErrorView
-        message={day.error instanceof ApiError ? day.error.friendlyMessage : "Không tải được dữ liệu, vui lòng thử lại."}
+        message={errorMessage(day.error, "Không tải được dữ liệu, vui lòng thử lại.")}
         onRetry={() => void day.refetch()}
       />
     ) : (

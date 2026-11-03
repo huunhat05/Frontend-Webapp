@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { NeuCard, NeuIconButton } from "@/components/neu";
 import { useElementWidth } from "@/components/pro/useElementWidth";
-import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { invalidateMonth, useNutritionMonth } from "@/lib/query";
 import { WIDE_CONTENT_WIDTH, monthKey } from "./statsUtil";
 import { Colors } from "@/lib/colors";
@@ -69,7 +69,7 @@ export function MonthOverview({ month, selectedDate, onMonthChanged, onDaySelect
     summary = (
       <MessageCard
         icon="cloud_off_rounded"
-        message={e instanceof ApiError ? e.friendlyMessage : "Không tải được dữ liệu tháng này."}
+        message={errorMessage(e, "Không tải được dữ liệu tháng này.")}
         actionLabel="Thử lại"
         onAction={() => void invalidateMonth(key)}
       />

@@ -9,7 +9,6 @@ import {
   AuthHeroBackground,
   AuthHeroHeader,
   AuthSheetLayout,
-  GENERIC_ERROR,
   NOOP,
   PASSWORD_REGEX,
   PillField,
@@ -20,7 +19,7 @@ import {
   useCooldown,
 } from "@/components/auth/AuthShared";
 import { BrandColors } from "@/components/brand/AppLogo";
-import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { NeuDepth } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
@@ -82,7 +81,7 @@ function ResetPasswordBody() {
       toast.success("Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.");
       router.replace(Routes.authLogin);
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.friendlyMessage : GENERIC_ERROR);
+      toast.error(errorMessage(e));
     } finally {
       setSubmitting(false);
     }
@@ -96,7 +95,7 @@ function ResetPasswordBody() {
       toast.info("Đã gửi lại mã OTP, kiểm tra email của bạn.", "mark_email_unread_outlined");
       start(COOLDOWN_SECONDS);
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.friendlyMessage : "Không gửi được mã, vui lòng thử lại.");
+      toast.error(errorMessage(e, "Không gửi được mã, vui lòng thử lại."));
     } finally {
       setResending(false);
     }

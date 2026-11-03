@@ -9,7 +9,7 @@ import { Icon } from "@/components/icons/Icon";
 import { DesktopFrame } from "@/components/nav/MainShell";
 import { NeuButton, NeuTextField } from "@/components/neu";
 import { PlainPage } from "@/components/profile/PlainPage";
-import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { useAuth } from "@/stores/auth";
 import { Colors } from "@/lib/colors";
 
@@ -78,7 +78,7 @@ export function ChangePasswordScreen() {
       toast.success("Đổi mật khẩu thành công. Vui lòng đăng nhập lại.");
       // Không điều hướng thủ công — auth đã về "guest", AppGate sẽ đưa về đăng nhập.
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.friendlyMessage : "Có lỗi xảy ra, vui lòng thử lại.");
+      toast.error(errorMessage(e));
     } finally {
       setSubmitting(false);
     }

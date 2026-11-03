@@ -21,7 +21,7 @@ import {
 } from "@/components/auth/AuthShared";
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { BrandColors } from "@/components/brand/AppLogo";
-import { ApiError, errorMessage } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { NeuDepth, NeuTones } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
@@ -132,7 +132,7 @@ function SignupBody() {
       toast.info("Vui lòng kiểm tra email lấy mã OTP", "mark_email_unread_outlined");
       router.push(`${Routes.authVerifyOtp}?email=${encodeURIComponent(mail)}`);
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.friendlyMessage : GENERIC_ERROR);
+      toast.error(errorMessage(e));
     } finally {
       setLoading(false);
     }

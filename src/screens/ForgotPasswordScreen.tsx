@@ -10,7 +10,6 @@ import {
   AuthHeroHeader,
   AuthSheetLayout,
   EMAIL_REGEX,
-  GENERIC_ERROR,
   NOOP,
   PillField,
   TextLink,
@@ -18,7 +17,7 @@ import {
   submitLabelStyle,
 } from "@/components/auth/AuthShared";
 import { BrandColors } from "@/components/brand/AppLogo";
-import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { NeuDepth } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
@@ -53,7 +52,7 @@ function ForgotPasswordBody() {
       // Chuyển sang màn đặt lại mật khẩu, truyền email qua query param.
       router.push(`${Routes.authResetPassword}?email=${encodeURIComponent(v)}`);
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.friendlyMessage : GENERIC_ERROR);
+      toast.error(errorMessage(e));
     } finally {
       setLoading(false);
     }
