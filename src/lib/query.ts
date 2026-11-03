@@ -23,7 +23,8 @@ export const qk = {
   appStatus: ["appStatus"] as const,
   profile: ["profile"] as const,
   entitlements: ["entitlements"] as const,
-  home: ["home"] as const,
+  homeAll: ["home"] as const,
+  home: (d: Date) => ["home", formatApiDate(d)] as const,
   day: (d: Date) => ["nutrition", "day", formatApiDate(d)] as const,
   dayAll: ["nutrition", "day"] as const,
   month: (m: Date) => ["nutrition", "month", formatApiMonth(m)] as const,
@@ -63,7 +64,7 @@ export const plansOptions = () =>
   });
 
 export const homeOptions = (today: Date = new Date()) =>
-  queryOptions({ queryKey: qk.home, queryFn: () => homeApi.summary(today) });
+  queryOptions({ queryKey: qk.home(today), queryFn: () => homeApi.summary(today) });
 
 export const reviewOptions = () =>
   queryOptions({ queryKey: qk.review, queryFn: reviewApi.mine, staleTime: 5 * 60_000 });
@@ -127,7 +128,7 @@ export const prefetchDay = (date: Date) => void queryClient.prefetchQuery(dayOpt
 export function invalidateNutrition(date?: Date): Promise<void> {
   const day = queryClient.invalidateQueries({ queryKey: date ? qk.day(date) : qk.dayAll });
   void queryClient.invalidateQueries({ queryKey: qk.monthAll });
-  void queryClient.invalidateQueries({ queryKey: qk.home });
+  void queryClient.invalidateQueries({ queryKey: qk.homeAll });
   return day;
 }
 
@@ -137,7 +138,7 @@ export const markDayStale = (date: Date) =>
 
 export const invalidateMonth = (month: Date) => queryClient.invalidateQueries({ queryKey: qk.month(month) });
 export const invalidateMonthAll = () => queryClient.invalidateQueries({ queryKey: qk.monthAll });
-export const invalidateHome = () => queryClient.invalidateQueries({ queryKey: qk.home });
+export const invalidateHome = () => queryClient.invalidateQueries({ queryKey: qk.homeAll });
 export const invalidateProfile = () => queryClient.invalidateQueries({ queryKey: qk.profile });
 export const invalidateEntitlements = () => queryClient.invalidateQueries({ queryKey: qk.entitlements });
 export const invalidateFrequent = () => queryClient.invalidateQueries({ queryKey: qk.frequent });
