@@ -108,8 +108,9 @@ export function ProfileWizard({ d, wide }: { d: ProfileDraft; wide: boolean }) {
       setStep(step + 1);
       return;
     }
-    const failed = await d.submit();
-    if (failed) {
+    const r = await d.submit();
+    if (!r.ok && r.field) {
+      const failed = r.field;
       setDir(stepOf(failed) > step ? 1 : -1);
       setStep(stepOf(failed));
       setTimeout(() => focusField(failed), 350);

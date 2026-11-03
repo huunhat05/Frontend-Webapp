@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import { toast } from "@/components/Toast";
-import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { profileApi } from "@/lib/api/endpoints";
 import type { ActivityLevel, Gender, Goal, HealthProfile, NutritionTargets } from "@/lib/api/models";
 import { formatApiDate, parseApiDate } from "@/lib/format";
@@ -13,6 +13,9 @@ import { showDobPicker } from "./DobPickerDialog";
 
 export type FieldKey = "name" | "dob" | "gender" | "height" | "weight" | "activity" | "goal" | "target";
 export type FieldErrors = Partial<Record<FieldKey, string | null>>;
+
+/** Kết quả lưu: thành công kèm mục tiêu mới, hoặc thất bại (field = trường validate lỗi đầu tiên, nếu có). */
+export type SubmitResult = { ok: true; targets: NutritionTargets | null } | { ok: false; field?: FieldKey };
 
 /** Thứ tự các trường (dùng để tìm trường lỗi đầu tiên). */
 export const FIELD_ORDER: FieldKey[] = ["name", "dob", "gender", "height", "weight", "activity", "goal", "target"];
@@ -33,27 +36,17 @@ export function validateDobAge(dob: Date): string | null {
   return age < 13 || age > 100 ? "Tuổi phải từ 13 đến 100" : null;
 }
 
-export function heightError(v: string) {
+/** Validate số trong khoảng [min, max]; trường không bắt buộc thì để trống là hợp lệ. */
+function rangeError(v: string, o: { min: number; max: number; unit: string; required: boolean }) {
   const text = v.trim();
-  if (!text) return "Bắt buộc";
+  if (!text) return o.required ? "Bắt buộc" : null;
   const n = parseNum(text);
   if (Number.isNaN(n)) return "Không hợp lệ";
-  return n < 100 || n > 250 ? "Từ 100 đến 250 cm" : null;
+  return n < o.min || n > o.max ? `Từ ${o.min} đến ${o.max} ${o.unit}` : null;
 }
-export function weightError(v: string) {
-  const text = v.trim();
-  if (!text) return "Bắt buộc";
-  const n = parseNum(text);
-  if (Number.isNaN(n)) return "Không hợp lệ";
-  return n < 30 || n > 300 ? "Từ 30 đến 300 kg" : null;
-}
-export function targetWeightError(v: string) {
-  const text = v.trim();
-  if (!text) return null;
-  const n = parseNum(text);
-  if (Number.isNaN(n)) return "Không hợp lệ";
-  return n < 30 || n > 300 ? "Từ 30 đến 300 kg" : null;
-}
+export const heightError = (v: string) => rangeError(v, { min: 100, max: 250, unit: "cm", required: true });
+export const weightError = (v: string) => rangeError(v, { min: 30, max: 300, unit: "kg", required: true });
+export const targetWeightError = (v: string) => rangeError(v, { min: 30, max: 300, unit: "kg", required: false });
 
 /** Focus trường: data-pf trên vùng bọc, lấy phần tử focus được bên trong. */
 export function focusField(key: FieldKey) {
@@ -114,11 +107,11 @@ export function useProfileDraft(profile: HealthProfile | null) {
     return FIELD_ORDER.find((k) => keys.includes(k) && all[k]) ?? null;
   }
 
-  /** Lưu hồ sơ. Trả về trường lỗi đầu tiên nếu validate thất bại. */
-  async function submit(): Promise<FieldKey | null> {
-    if (saving) return null;
+  /** Lưu hồ sơ. */
+  async function submit(): Promise<SubmitResult> {
+    if (saving) return { ok: false };
     const bad = validate(FIELD_ORDER);
-    if (bad || !dob || !gender || !activity || !goal) return bad;
+    if (bad || !dob || !gender || !activity || !goal) return { ok: false, field: bad ?? undefined };
 
     setSaving(true);
     try {
@@ -138,12 +131,13 @@ export function useProfileDraft(profile: HealthProfile | null) {
       // Mục tiêu dinh dưỡng đổi → làm mới trang chủ + nhật ký.
       void invalidateNutrition();
       setSavedTargets(updated.targets);
+      return { ok: true, targets: updated.targets };
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.friendlyMessage : "Có lỗi xảy ra, vui lòng thử lại.");
+      toast.error(errorMessage(e));
     } finally {
       setSaving(false);
     }
-    return null;
+    return { ok: false };
   }
 
   return {

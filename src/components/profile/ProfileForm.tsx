@@ -92,8 +92,11 @@ function ProfileFormBody({ mode, profile, width }: { mode: ProfileFormMode; prof
   if (isSetup) return <ProfileWizard d={d} wide={wide} />;
 
   async function save() {
-    const bad = await d.submit();
-    if (bad) requestAnimationFrame(() => focusField(bad));
+    const r = await d.submit();
+    if (!r.ok && r.field) {
+      const field = r.field;
+      requestAnimationFrame(() => focusField(field));
+    }
   }
 
   const personal = (
