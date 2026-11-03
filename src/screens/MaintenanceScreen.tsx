@@ -7,6 +7,7 @@ import { NeuButton, NeuCard } from "@/components/neu";
 import { useAppStatus } from "@/lib/query";
 import { NeuDepth, NeuTones } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
+import { Colors } from "@/lib/colors";
 
 /**
  * Màn chặn toàn màn hình khi bảo trì. AppGate lo điều hướng tới đây; khi
@@ -68,7 +69,7 @@ export function MaintenanceScreen() {
                 className="flex items-center justify-center"
                 style={{ width: 96, height: 96, borderRadius: 28, background: NeuTones.warningSoft.base }}
               >
-                <Icon name="construction_rounded" size={48} color="#F59E0B" />
+                <Icon name="construction_rounded" size={48} color={Colors.warning} />
               </div>
             </div>
             <div style={{ height: 22 }} />

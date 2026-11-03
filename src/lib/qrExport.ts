@@ -8,15 +8,13 @@
 
 import { BILLING, localDeadline, type CheckoutSession } from "@/lib/api/models";
 import { formatVnd } from "@/lib/format";
+import { Colors } from "@/lib/colors";
 
 const WIDTH = 360;
 const PAD = 28;
 const QR_SIZE = 264;
 const SCALE = 3; // 1080px chiều ngang
 const LABEL_W = 104;
-const INK = "#2B2440";
-const MUTED = "#6B6480";
-const VIOLET = "#7C3AED";
 
 export const canExportQr = (s: CheckoutSession) => !!s.qrPayload?.trim() || !!s.qrImageUrl?.trim();
 
@@ -106,9 +104,9 @@ export async function renderQrPng(s: CheckoutSession): Promise<Blob> {
   };
   const blockH = (b: Block) => b.lines.length * b.lineHeight;
 
-  const title = block(fonts.title, INK, 28, `Snaf Pro · ${BILLING[s.cycle].label}`);
-  const subtitle = block(fonts.muted, MUTED, 18, "Quét mã bằng app ngân hàng để thanh toán");
-  const amount = block(fonts.amount, VIOLET, 32, formatVnd(s.amount));
+  const title = block(fonts.title, Colors.plumInk, 28, `Snaf Pro · ${BILLING[s.cycle].label}`);
+  const subtitle = block(fonts.muted, Colors.plumMuted, 18, "Quét mã bằng app ngân hàng để thanh toán");
+  const amount = block(fonts.amount, Colors.secondary, 32, formatVnd(s.amount));
   const rows = (
     [
       ["Ngân hàng", s.bankName, false],
@@ -119,13 +117,13 @@ export async function renderQrPng(s: CheckoutSession): Promise<Blob> {
   )
     .filter(([, v]) => v)
     .map(([label, value, hl]) => ({
-      label: block(fonts.muted, MUTED, 18, label, LABEL_W),
-      value: block(fonts.value, hl ? VIOLET : INK, 19, value!, contentW - LABEL_W),
+      label: block(fonts.muted, Colors.plumMuted, 18, label, LABEL_W),
+      value: block(fonts.value, hl ? Colors.secondary : Colors.plumInk, 19, value!, contentW - LABEL_W),
     }));
   const deadline = localDeadline(s);
   const two = (n: number) => String(n).padStart(2, "0");
   const deadlineText = `${two(deadline.getHours())}:${two(deadline.getMinutes())}, ${two(deadline.getDate())}/${two(deadline.getMonth() + 1)}/${deadline.getFullYear()}`;
-  const footer = block(fonts.footer, MUTED, 15.5, `Mã hết hạn lúc ${deadlineText}\nGiữ nguyên nội dung khi chuyển khoản`);
+  const footer = block(fonts.footer, Colors.plumMuted, 15.5, `Mã hết hạn lúc ${deadlineText}\nGiữ nguyên nội dung khi chuyển khoản`);
 
   const ROW_GAP = 10;
   const rowH = (r: (typeof rows)[number]) => Math.max(blockH(r.label), blockH(r.value));
@@ -136,7 +134,7 @@ export async function renderQrPng(s: CheckoutSession): Promise<Blob> {
   canvas.width = WIDTH * SCALE;
   canvas.height = Math.ceil(height * SCALE);
   ctx.scale(SCALE, SCALE);
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = Colors.white;
   ctx.fillRect(0, 0, WIDTH, height);
   ctx.textBaseline = "middle";
 
@@ -158,7 +156,7 @@ export async function renderQrPng(s: CheckoutSession): Promise<Blob> {
     // Làm tròn theo pixel thật để các ô QR liền nhau, không có khe mờ.
     const cell = Math.floor((QR_SIZE * SCALE) / qr.count) / SCALE;
     const off = (QR_SIZE - cell * qr.count) / 2;
-    ctx.fillStyle = INK;
+    ctx.fillStyle = Colors.plumInk;
     for (let r = 0; r < qr.count; r++) {
       for (let c = 0; c < qr.count; c++) {
         if (qr.isDark(r, c)) ctx.fillRect(qrLeft + off + c * cell, y + off + r * cell, cell, cell);
@@ -175,14 +173,14 @@ export async function renderQrPng(s: CheckoutSession): Promise<Blob> {
 
   if (rows.length) {
     y += 18;
-    ctx.fillStyle = "#EDE8F4";
+    ctx.fillStyle = Colors.lavenderDivider;
     rows.forEach((r, i) => {
       const h = rowH(r);
       if (i > 0) ctx.fillRect(PAD, y - 0.5, contentW, 1);
       y += ROW_GAP;
       draw(r.label, PAD, y + (h - blockH(r.label)) / 2, "left");
       draw(r.value, WIDTH - PAD, y + (h - blockH(r.value)) / 2, "right");
-      ctx.fillStyle = "#EDE8F4";
+      ctx.fillStyle = Colors.lavenderDivider;
       y += h + ROW_GAP;
     });
   }

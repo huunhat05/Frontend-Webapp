@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { NeuTones } from "@/lib/neu";
+import { Colors } from "@/lib/colors";
 
 type ToastType = "success" | "error" | "info";
 
@@ -75,7 +76,7 @@ export function Toaster() {
               className="flex items-center gap-3"
               style={{
                 padding: "12px 16px 12px 12px",
-                background: "#FBFAFD",
+                background: Colors.cardTint,
                 borderRadius: 20,
                 boxShadow: "0 10px 28px -6px rgba(107,90,142,0.18), 0 2px 6px rgba(107,90,142,0.08)",
                 cursor: "pointer",

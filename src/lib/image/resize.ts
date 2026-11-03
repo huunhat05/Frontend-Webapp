@@ -1,3 +1,4 @@
+import { Colors } from "@/lib/colors";
 // Thu nhỏ ảnh trước khi upload (như image_picker maxWidth/maxHeight 1280,
 // quality 82 của bản Flutter web): cạnh dài ≤ 1280px, JPEG ~0.82. Vẽ lại qua
 // canvas nên EXIF/GPS bị loại bỏ. Giải mã bằng createImageBitmap +
@@ -17,7 +18,7 @@ async function encode(source: CanvasImageSource, sw: number, sh: number, maxSide
     const canvas = new OffscreenCanvas(w, h);
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = Colors.white;
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(source, 0, 0, w, h);
     return canvas.convertToBlob({ type: "image/jpeg", quality });
@@ -27,7 +28,7 @@ async function encode(source: CanvasImageSource, sw: number, sh: number, maxSide
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = Colors.white;
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(source, 0, 0, w, h);
   return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));

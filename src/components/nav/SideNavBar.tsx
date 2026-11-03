@@ -15,6 +15,7 @@ import { useEntitlements, useProfile } from "@/lib/query";
 import { isPro } from "@/lib/api/models";
 import { Routes } from "@/lib/routes";
 import { NAV_LABELS, NavChatIcon, NavHomeIcon, NavStatsIcon } from "./navIcons";
+import { Colors } from "@/lib/colors";
 
 export const SIDE_NAV_EXTENDED_W = 250;
 export const SIDE_NAV_COMPACT_W = 92;
@@ -105,7 +106,7 @@ function NavItem({
       {extended && (
         <span
           className="truncate font-baloo text-[16px]"
-          style={{ fontWeight: selected ? 700 : 600, color: selected ? NeuTones.violet.onColor : "#6B7280" }}
+          style={{ fontWeight: selected ? 700 : 600, color: selected ? NeuTones.violet.onColor : Colors.ink2 }}
         >
           {label}
         </span>
@@ -166,7 +167,7 @@ function UserTile({ extended, selected, onClick }: { extended: boolean; selected
         <span className={`flex h-full items-center ${extended ? "justify-start" : "justify-center"} gap-2.5`}>
           <span
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-baloo text-[18px] font-bold text-white"
-            style={{ background: "linear-gradient(135deg, #4F46E5, #7C3AED)" }}
+            style={{ background: `linear-gradient(135deg, ${Colors.primary}, ${Colors.secondary})` }}
           >
             {initial}
           </span>

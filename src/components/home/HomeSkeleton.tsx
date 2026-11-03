@@ -3,6 +3,7 @@
 // Skeleton của trang chủ — cùng khung với layout thật để dữ liệu về không làm nhảy bố cục.
 
 import { BADGE_H, BADGE_W } from "@/components/home/HomeParts";
+import { Colors } from "@/lib/colors";
 
 export function Skel({ w = "100%", h, r = 12, className }: { w?: number | string; h: number; r?: number; className?: string }) {
   return <div aria-hidden className={`home-skel ${className ?? ""}`} style={{ width: w, height: h, borderRadius: r, flexShrink: 0 }} />;
@@ -10,7 +11,7 @@ export function Skel({ w = "100%", h, r = 12, className }: { w?: number | string
 
 function SkelCard({ children, pad = "20px" }: { children: React.ReactNode; pad?: string }) {
   return (
-    <div style={{ borderRadius: 28, background: "#F4F2F8", padding: pad }}>
+    <div style={{ borderRadius: 28, background: Colors.neuMain, padding: pad }}>
       {children}
     </div>
   );

@@ -13,6 +13,7 @@ import { freeLocked, type ProFeatureRow } from "./proFeatures";
 import { ProBadge, ProColors } from "./ProBadge";
 import { ScreenAppBar } from "./ScreenAppBar";
 import { useElementWidth } from "./useElementWidth";
+import { Colors } from "@/lib/colors";
 
 /** Bề rộng từ đó các màn Pro/thanh toán chia 2 cột (web PC). */
 export const PRO_WIDE_BREAKPOINT = 880;
@@ -88,12 +89,12 @@ function RadioDot({ selected }: { selected: boolean }) {
       style={{
         width: 22,
         height: 22,
-        background: selected ? ProColors.violet : "#fff",
-        border: `2px solid ${selected ? ProColors.violet : "#CFC7DD"}`,
+        background: selected ? ProColors.violet : Colors.white,
+        border: `2px solid ${selected ? ProColors.violet : Colors.lavenderMid}`,
         transition: "background 200ms, border-color 200ms",
       }}
     >
-      {selected && <Icon name="check_rounded" size={14} color="#fff" />}
+      {selected && <Icon name="check_rounded" size={14} color={Colors.white} />}
     </span>
   );
 }
@@ -122,9 +123,9 @@ export function PlanOptionCard({ price, selected, onTap }: { price: PlanPrice; s
       style={{
         cursor: "pointer",
         padding: "14px 16px",
-        background: selected ? ProColors.softBg : "#FBFAFD",
+        background: selected ? ProColors.softBg : Colors.cardTint,
         borderRadius: 20,
-        border: `${selected ? 2 : 1}px solid ${selected ? ProColors.violet : "#E6E0EF"}`,
+        border: `${selected ? 2 : 1}px solid ${selected ? ProColors.violet : Colors.lavenderBorderAlt}`,
         boxShadow: selected ? "0 6px 18px rgba(124,58,237,0.149)" : "none",
         transition: "background 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out",
       }}
@@ -138,7 +139,7 @@ export function PlanOptionCard({ price, selected, onTap }: { price: PlanPrice; s
           {yearly && (
             <span
               className="font-inter text-[11px] font-bold"
-              style={{ padding: "2px 8px", background: "#DCF0E7", borderRadius: 8, color: "#0A8A60" }}
+              style={{ padding: "2px 8px", background: Colors.successTint, borderRadius: 8, color: Colors.successInk }}
             >
               Tiết kiệm {savePercent(cycle)}%
             </span>
@@ -146,7 +147,7 @@ export function PlanOptionCard({ price, selected, onTap }: { price: PlanPrice; s
           {discounted && (
             <span
               className="font-inter text-[11px] font-bold"
-              style={{ padding: "2px 8px", background: "#BE185D", borderRadius: 8, color: "#fff" }}
+              style={{ padding: "2px 8px", background: Colors.pink700, borderRadius: 8, color: Colors.white }}
             >
               -{price.discountPercent}% lần đầu
             </span>
@@ -195,7 +196,7 @@ export function ProComparisonTable({ rows }: { rows: ProFeatureRow[] }) {
       </div>
       <div className="mt-2">
         {rows.map((row, i) => (
-          <div key={row.title} style={i > 0 ? { borderTop: "1px solid #EDE8F4" } : undefined}>
+          <div key={row.title} style={i > 0 ? { borderTop: `1px solid ${Colors.lavenderDivider}` } : undefined}>
             <ComparisonRow row={row} />
           </div>
         ))}
@@ -221,7 +222,7 @@ function ComparisonRow({ row }: { row: ProFeatureRow }) {
       <div className="flex justify-center text-center" style={{ flex: 6, color: ProColors.muted }}>
         {freeLocked(row) ? (
           <span role="img" aria-label="Không có trong gói Free" className="flex">
-            <Icon name="lock_outline_rounded" size={16} color="#B8B0C8" />
+            <Icon name="lock_outline_rounded" size={16} color={Colors.lavenderIcon} />
           </span>
         ) : (
           row.free
@@ -274,9 +275,9 @@ function Step({ index, label, state }: { index: number; label: string; state: nu
     <div className="flex items-center">
       <span
         className="flex shrink-0 items-center justify-center rounded-full font-inter text-[11px] font-bold"
-        style={{ width: 22, height: 22, background: active ? ProColors.violet : "#E9E4F2", color: active ? "#fff" : ProColors.muted }}
+        style={{ width: 22, height: 22, background: active ? ProColors.violet : Colors.lavenderLine, color: active ? Colors.white : ProColors.muted }}
       >
-        {state === 2 ? <Icon name="check_rounded" size={14} color="#fff" /> : index + 1}
+        {state === 2 ? <Icon name="check_rounded" size={14} color={Colors.white} /> : index + 1}
       </span>
       <span
         className="ml-1.5 min-w-0 truncate font-inter text-[12px]"

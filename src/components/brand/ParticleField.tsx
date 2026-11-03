@@ -7,6 +7,7 @@
 import { useEffect, useRef } from "react";
 import { useParallax, usePrefersReducedMotion } from "@/components/auth/parallax";
 import { attachCanvas, hexToRgb, seededRandom, type CanvasSize } from "./canvasUtil";
+import { Colors } from "@/lib/colors";
 
 interface Particle {
   bx: number;
@@ -20,7 +21,7 @@ interface Particle {
   rgb: [number, number, number];
 }
 
-const PALETTE = ["#A957D7", "#8C8EF0", "#B98AF0", "#F0A6CA"].map(hexToRgb);
+const PALETTE = [Colors.brandTop, Colors.authPeriwinkle, "#B98AF0", "#F0A6CA"].map(hexToRgb);
 
 function generate({ w, h }: CanvasSize): Particle[] {
   if (w <= 0 || h <= 0) return [];

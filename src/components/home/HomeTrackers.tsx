@@ -14,8 +14,7 @@ import type { HomeSummary } from "@/lib/api/models";
 import { formatApiDate, formatInt, parseApiDate } from "@/lib/format";
 import { NeuDepth, NeuTones, withAlpha } from "@/lib/neu";
 import { invalidateNutrition, qk, queryClient } from "@/lib/query";
-import { Bar, DEEP_ORANGE, FAINT, FOCUS, HS, INK, MUTED, VIOLET } from "@/components/home/HomeParts";
-import { SUBTLE } from "@/components/home/HomeHero";
+import { Bar, FOCUS, HS } from "@/components/home/HomeParts";
 import {
   fmtKg,
   fmtWeightChange,
@@ -24,6 +23,7 @@ import {
   type WeeklySummary,
   type WeightPoint,
 } from "@/components/home/homeLogic";
+import { Colors } from "@/lib/colors";
 
 type Streak = HomeSummary["streak"];
 
@@ -35,12 +35,12 @@ function LinkButton({ children, onClick, label }: { children: React.ReactNode; o
       onClick={onClick}
       aria-label={label}
       className={`flex items-center rounded-full transition-colors hover:bg-[rgba(124,58,237,0.06)] ${FOCUS}`}
-      style={{ minHeight: 44, padding: "0 12px", color: VIOLET, cursor: "pointer" }}
+      style={{ minHeight: 44, padding: "0 12px", color: Colors.secondary, cursor: "pointer" }}
     >
       <span className="font-inter" style={HS.link}>
         {children}
       </span>
-      <Icon name="chevron_right_rounded" size={18} color={VIOLET} />
+      <Icon name="chevron_right_rounded" size={18} color={Colors.secondary} />
     </button>
   );
 }
@@ -53,7 +53,7 @@ export function StreakWeekCard({ streak, dots }: { streak: Streak; dots: WeekDot
     <NeuCard radius={24} depth={NeuDepth.m} padding="16px">
       <div className="flex items-center">
         <NeuSurface tone={NeuTones.mainWhite} radius={14} depth={NeuDepth.s} flat width={42} height={42} className="flex shrink-0 items-center justify-center">
-          <Icon name="local_fire_department_rounded" size={24} color={streak.current > 0 ? DEEP_ORANGE : FAINT} />
+          <Icon name="local_fire_department_rounded" size={24} color={streak.current > 0 ? Colors.deepOrange : Colors.hint} />
         </NeuSurface>
         <div className="min-w-0 flex-1" style={{ marginLeft: 10 }}>
           <p className="whitespace-nowrap">
@@ -68,7 +68,7 @@ export function StreakWeekCard({ streak, dots }: { streak: Streak; dots: WeekDot
             Kỷ lục: {streak.best} ngày
           </p>
         </div>
-        <span className="font-inter" style={{ ...HS.label, color: SUBTLE }}>
+        <span className="font-inter" style={{ ...HS.label, color: Colors.inkSubtle }}>
           Tuần này {lit}/7
         </span>
       </div>
@@ -79,7 +79,7 @@ export function StreakWeekCard({ streak, dots }: { streak: Streak; dots: WeekDot
           <div key={d.label} aria-hidden className="flex flex-col items-center" style={{ gap: 6 }}>
             <span
               className="font-inter"
-              style={{ fontSize: 12, fontWeight: d.isToday ? 700 : 600, color: d.isToday ? INK : MUTED, lineHeight: 1 }}
+              style={{ fontSize: 12, fontWeight: d.isToday ? 700 : 600, color: d.isToday ? Colors.inkSoft : Colors.ink2, lineHeight: 1 }}
             >
               {d.label}
             </span>
@@ -89,13 +89,13 @@ export function StreakWeekCard({ streak, dots }: { streak: Streak; dots: WeekDot
                 width: 30,
                 height: 30,
                 borderRadius: 999,
-                background: d.lit ? "linear-gradient(to bottom right, #7C3AED, #DB2777)" : d.isFuture ? "transparent" : "#EEEAF5",
-                border: d.isFuture && !d.lit ? "1.5px dashed #D1D5DB" : "none",
+                background: d.lit ? `linear-gradient(to bottom right, ${Colors.secondary}, ${Colors.pink600})` : d.isFuture ? "transparent" : Colors.lavenderRing,
+                border: d.isFuture && !d.lit ? `1.5px dashed ${Colors.gray300}` : "none",
                 // Hôm nay: viền tím tách khỏi nền bằng một vòng trắng.
-                boxShadow: d.isToday ? `0 0 0 2px #fff, 0 0 0 4px ${VIOLET}` : "none",
+                boxShadow: d.isToday ? `0 0 0 2px ${Colors.white}, 0 0 0 4px ${Colors.secondary}` : "none",
               }}
             >
-              {d.lit && <Icon name="check_rounded" size={18} color="#fff" />}
+              {d.lit && <Icon name="check_rounded" size={18} color={Colors.white} />}
             </span>
           </div>
         ))}
@@ -125,12 +125,12 @@ function Sparkline({ points }: { points: WeightPoint[] }) {
       <svg width="100%" height={SPARK_H} viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} preserveAspectRatio="none" style={{ display: "block", overflow: "visible" }}>
         <defs>
           <linearGradient id="home-weight-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={VIOLET} stopOpacity="0.18" />
-            <stop offset="100%" stopColor={VIOLET} stopOpacity="0" />
+            <stop offset="0%" stopColor={Colors.secondary} stopOpacity="0.18" />
+            <stop offset="100%" stopColor={Colors.secondary} stopOpacity="0" />
           </linearGradient>
         </defs>
         <polygon points={area} fill="url(#home-weight-area)" />
-        <polyline points={line} fill="none" stroke={VIOLET} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <polyline points={line} fill="none" stroke={Colors.secondary} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
       <span
         className="absolute"
@@ -142,8 +142,8 @@ function Sparkline({ points }: { points: WeightPoint[] }) {
           marginLeft: -5,
           marginTop: -5,
           borderRadius: 999,
-          background: "#DB2777",
-          boxShadow: "0 0 0 3px #fff",
+          background: Colors.pink600,
+          boxShadow: `0 0 0 3px ${Colors.white}`,
         }}
       />
     </div>
@@ -191,7 +191,7 @@ function WeightInput({ date, onDone, autoFocus }: { date: string; onDone: () => 
           autoFocus={autoFocus}
           placeholder="Cân nặng hôm nay (kg)"
           className={`w-full font-inter ${FOCUS}`}
-          style={{ height: 44, borderRadius: 14, padding: "0 14px", fontSize: 15, color: INK, background: "#fff", boxShadow: "inset 0 0 0 1.5px #D1D5DB" }}
+          style={{ height: 44, borderRadius: 14, padding: "0 14px", fontSize: 15, color: Colors.inkSoft, background: Colors.white, boxShadow: `inset 0 0 0 1.5px ${Colors.gray300}` }}
         />
       </label>
       <button
@@ -204,8 +204,8 @@ function WeightInput({ date, onDone, autoFocus }: { date: string; onDone: () => 
           borderRadius: 14,
           fontSize: 15,
           fontWeight: 700,
-          color: "#fff",
-          background: "linear-gradient(to bottom right, #7C3AED, #DB2777)",
+          color: Colors.white,
+          background: `linear-gradient(to bottom right, ${Colors.secondary}, ${Colors.pink600})`,
           opacity: save.isPending ? 0.6 : 1,
           cursor: save.isPending ? "default" : "pointer",
         }}
@@ -239,8 +239,8 @@ export function WeightCard({
     // minHeight cố định để chuyển loading → có dữ liệu / lời nhắc không làm nhảy bố cục.
     <NeuCard radius={24} depth={NeuDepth.m} padding="16px" style={{ minHeight: 190 }}>
       <div className="flex items-center">
-        <span aria-hidden className="flex shrink-0 items-center justify-center" style={{ width: 32, height: 32, borderRadius: 999, background: withAlpha(VIOLET, 0.1) }}>
-          <Icon name="monitor_weight_rounded" size={18} color={VIOLET} />
+        <span aria-hidden className="flex shrink-0 items-center justify-center" style={{ width: 32, height: 32, borderRadius: 999, background: withAlpha(Colors.secondary, 0.1) }}>
+          <Icon name="monitor_weight_rounded" size={18} color={Colors.secondary} />
         </span>
         <h2 className="flex-1 font-baloo" style={{ ...HS.cardTitle, marginLeft: 10 }}>
           Cân nặng
@@ -272,7 +272,7 @@ export function WeightCard({
                 kg
               </span>
               <span className="flex-1" />
-              <span className="font-inter" style={{ ...HS.label, color: SUBTLE }}>
+              <span className="font-inter" style={{ ...HS.label, color: Colors.inkSubtle }}>
                 {delta != null ? `${fmtWeightChange(delta)} / 30 ngày` : "Chưa đủ dữ liệu để so sánh"}
               </span>
             </div>
@@ -288,7 +288,7 @@ export function WeightCard({
         </>
       ) : (
         <div>
-          <p className="font-inter" style={{ ...HS.body, color: SUBTLE, marginBottom: 12 }}>
+          <p className="font-inter" style={{ ...HS.body, color: Colors.inkSubtle, marginBottom: 12 }}>
             Chưa có cân nặng trong 30 ngày qua. Ghi cân để theo dõi xu hướng của bạn.
           </p>
           <WeightInput date={date} onDone={() => setEditing(false)} />
@@ -307,15 +307,15 @@ export function WeeklySummaryCard({ data, onOpen }: { data: WeeklySummary; onOpe
   return (
     <NeuCard tone={NeuTones.lavenderCard} radius={24} depth={NeuDepth.m} padding="16px 16px 4px" role="region" aria-label="Tổng kết tuần qua">
       <div className="flex items-center">
-        <span aria-hidden className="flex shrink-0 items-center justify-center" style={{ width: 32, height: 32, borderRadius: 999, background: withAlpha(VIOLET, 0.12) }}>
-          <Icon name="insights_rounded" size={18} color={VIOLET} />
+        <span aria-hidden className="flex shrink-0 items-center justify-center" style={{ width: 32, height: 32, borderRadius: 999, background: withAlpha(Colors.secondary, 0.12) }}>
+          <Icon name="insights_rounded" size={18} color={Colors.secondary} />
         </span>
         <h2 className="flex-1 font-baloo" style={{ ...HS.cardTitle, marginLeft: 10 }}>
           Tổng kết tuần qua
         </h2>
       </div>
       <div style={{ height: 12 }} />
-      <p className="font-inter" style={{ ...HS.body, color: INK }}>
+      <p className="font-inter" style={{ ...HS.body, color: Colors.inkSoft }}>
         <span className="font-baloo" style={{ fontSize: 20, fontWeight: 700 }}>
           {formatInt(avgKcal)}
         </span>{" "}
@@ -323,10 +323,10 @@ export function WeeklySummaryCard({ data, onOpen }: { data: WeeklySummary; onOpe
       </p>
       {targetKcal != null && targetKcal > 0 && (
         <div style={{ marginTop: 6 }}>
-          <Bar ratio={avgKcal / targetKcal} height={6} gradient="linear-gradient(to right, #A78BFA, #7C3AED)" />
+          <Bar ratio={avgKcal / targetKcal} height={6} gradient={`linear-gradient(to right, ${Colors.violet400}, ${Colors.secondary})`} />
         </div>
       )}
-      <ul className="font-inter" style={{ ...HS.body, color: SUBTLE, marginTop: 10 }}>
+      <ul className="font-inter" style={{ ...HS.body, color: Colors.inkSubtle, marginTop: 10 }}>
         <li>Đã ghi {loggedDays}/7 ngày</li>
         {protein && <li>{protein}</li>}
       </ul>

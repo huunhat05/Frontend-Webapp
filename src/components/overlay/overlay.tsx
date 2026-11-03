@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useDragControls } from "motion/react";
 import { NeuTones } from "@/lib/neu";
 import { BREAKPOINT_TABLET } from "@/lib/useBreakpoint";
+import { Alpha } from "@/lib/colors";
 
 type Close<T> = (value?: T) => void;
 
@@ -236,7 +237,7 @@ function DialogLayer({ entry }: { entry: OverlayEntry }) {
   const close: Close<unknown> = (v) => closeEntry(entry.id, v);
   return (
     <div className="fixed inset-0 z-[950] flex items-center justify-center" style={{ padding: "24px 32px" }}>
-      <Barrier entry={entry} color={entry.barrierColor ?? "rgba(0,0,0,0.54)"} />
+      <Barrier entry={entry} color={entry.barrierColor ?? Alpha.black54} />
       <motion.div
         ref={ref}
         role="dialog"

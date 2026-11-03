@@ -9,6 +9,7 @@ import { Icon } from "@/components/icons/Icon";
 import { NeuButton } from "@/components/neu";
 import { NeuDepth, type NeuToneName } from "@/lib/neu";
 import { useAuth } from "@/stores/auth";
+import { Colors, Alpha } from "@/lib/colors";
 
 // Ảnh món ăn trong bản Flutter là URL Figma đã hết hạn nên luôn rơi về nền màu
 // (errorWidget) — bản web vẽ thẳng nền màu đó.
@@ -48,7 +49,7 @@ export function OnboardingScreen() {
   }, []);
 
   return (
-    <AuthFrame cardColor="#FFFFFF">
+    <AuthFrame cardColor={Colors.white}>
       <div className="relative h-full overflow-hidden bg-white">
         <AnimatePresence initial={false}>
           {splashDone ? (
@@ -87,7 +88,7 @@ function FoodCircle({ diameter, rotate = 0, style }: { diameter: number; rotate?
     <div
       aria-hidden
       className="absolute rounded-full"
-      style={{ width: diameter, height: diameter, background: "#EEEEEE", transform: `rotate(${rotate}rad)`, ...style }}
+      style={{ width: diameter, height: diameter, background: Colors.neutralBg, transform: `rotate(${rotate}rad)`, ...style }}
     />
   );
 }
@@ -100,8 +101,8 @@ function SplashView() {
         <FoodCircle diameter={230} rotate={-1.3} style={{ bottom: "8%", left: "-15%" }} />
         <FoodCircle diameter={180} rotate={0.5} style={{ top: "40%", left: "-5%" }} />
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="flex items-center justify-center rounded-full" style={{ width: 180, height: 180, background: "#EEEEEE" }}>
-            <span style={bhai(32, 700, "#000000", -0.32)}>Snaf</span>
+          <div className="flex items-center justify-center rounded-full" style={{ width: 180, height: 180, background: Colors.neutralBg }}>
+            <span style={bhai(32, 700, Colors.black, -0.32)}>Snaf</span>
           </div>
         </div>
       </div>
@@ -207,13 +208,13 @@ function SlidePage({ slide, index, total }: { slide: Slide; index: number; total
 
       {/* Nội dung chữ (phía trên) */}
       <div className="relative flex flex-col items-center text-center" style={{ padding: "20px 26px 0" }}>
-        <div style={bhai(40, 700, "#000000", -0.4, { lineHeight: 1.1 })}>Snaf</div>
+        <div style={bhai(40, 700, Colors.black, -0.4, { lineHeight: 1.1 })}>Snaf</div>
         <div style={{ height: 20 }} />
-        <h2 className="whitespace-pre-line" style={bhai(24, 600, "#000000", -0.24, { lineHeight: 1.25 })}>
+        <h2 className="whitespace-pre-line" style={bhai(24, 600, Colors.black, -0.24, { lineHeight: 1.25 })}>
           {slide.title}
         </h2>
         <div style={{ height: 12 }} />
-        <p style={bhai(13.5, 400, "rgba(0,0,0,0.87)", -0.14, { lineHeight: 1.5 })}>{slide.description}</p>
+        <p style={bhai(13.5, 400, Alpha.black87, -0.14, { lineHeight: 1.5 })}>{slide.description}</p>
       </div>
     </div>
   );

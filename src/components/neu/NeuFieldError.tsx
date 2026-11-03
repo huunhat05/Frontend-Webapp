@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { Icon } from "@/components/icons/Icon";
+import { Colors } from "@/lib/colors";
 
 /**
  * Bong bóng lỗi dưới ô nhập, có đuôi chỉ lên ô (port NeuFieldError): huy hiệu
@@ -39,7 +40,7 @@ export function NeuFieldError({
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 420, damping: 11 }}
               >
-                <Icon name="priority_high_rounded" size={14} color="#fff" />
+                <Icon name="priority_high_rounded" size={14} color={Colors.white} />
               </motion.span>
               <span className="field-error-text" style={fontFamily ? { fontFamily } : undefined}>
                 {message}

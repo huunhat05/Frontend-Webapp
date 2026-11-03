@@ -13,6 +13,7 @@ import { ApiError, errorMessage } from "@/lib/api/client";
 import { reviewApi } from "@/lib/api/endpoints";
 import type { ReviewImage } from "@/lib/api/models";
 import { resizeImageForUpload } from "@/lib/image/resize";
+import { Colors, Alpha } from "@/lib/colors";
 
 export const MAX_REVIEW_IMAGES = 3;
 // Ảnh chụp màn hình cần đọc được chữ → cạnh dài 1600 thay vì 1280 như ảnh món.
@@ -132,10 +133,10 @@ export function AttachmentGrid({
   return (
     <div style={{ marginTop: 16 }}>
       <div className="flex items-baseline justify-between">
-        <span className="font-inter text-[13px] font-semibold" style={{ color: "#6B7280" }}>
-          Ảnh đính kèm <span style={{ fontWeight: 500, color: "#9A93AB" }}>(không bắt buộc)</span>
+        <span className="font-inter text-[13px] font-semibold" style={{ color: Colors.ink2 }}>
+          Ảnh đính kèm <span style={{ fontWeight: 500, color: Colors.plumFaint }}>(không bắt buộc)</span>
         </span>
-        <span className="font-inter text-[11.5px] font-semibold" style={{ color: "#9A93AB" }}>
+        <span className="font-inter text-[11.5px] font-semibold" style={{ color: Colors.plumFaint }}>
           {items.length}/{MAX_REVIEW_IMAGES}
         </span>
       </div>
@@ -155,14 +156,14 @@ export function AttachmentGrid({
             >
               <div
                 className="h-full w-full overflow-hidden"
-                style={{ borderRadius: 16, background: "#F1ECF8", border: "1px solid #E6E0F0" }}
+                style={{ borderRadius: 16, background: Colors.lavenderCard, border: `1px solid ${Colors.lavenderBorder}` }}
               >
                 {a.preview ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={a.preview} alt={`Ảnh đính kèm ${i + 1}`} className="h-full w-full object-cover" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center" aria-label={`Ảnh đính kèm ${i + 1}`}>
-                    <Icon name="broken_image_outlined" size={24} color="#A9A3B8" />
+                    <Icon name="broken_image_outlined" size={24} color={Colors.lavenderHint} />
                   </span>
                 )}
               </div>
@@ -172,7 +173,7 @@ export function AttachmentGrid({
                   className="absolute inset-0 flex items-center justify-center"
                   style={{ borderRadius: 16, background: "rgba(31,22,51,0.45)" }}
                 >
-                  <Spinner size={22} color="#FFFFFF" />
+                  <Spinner size={22} color={Colors.white} />
                 </span>
               )}
               {a.status === "error" && (
@@ -182,7 +183,7 @@ export function AttachmentGrid({
                   className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center font-inter text-[11px] font-semibold text-white"
                   style={{ borderRadius: 16, background: "rgba(185,28,28,0.72)", gap: 2 }}
                 >
-                  <Icon name="refresh_rounded" size={20} color="#fff" />
+                  <Icon name="refresh_rounded" size={20} color={Colors.white} />
                   Thử lại
                 </button>
               )}
@@ -197,9 +198,9 @@ export function AttachmentGrid({
               >
                 <span
                   className="flex items-center justify-center rounded-full"
-                  style={{ width: 24, height: 24, background: "#1F2937", border: "2px solid #fff", boxShadow: "0 2px 6px rgba(0,0,0,0.2)" }}
+                  style={{ width: 24, height: 24, background: Colors.inkSoft, border: `2px solid ${Colors.white}`, boxShadow: `0 2px 6px ${Alpha.black20}` }}
                 >
-                  <Icon name="close_rounded" size={14} color="#fff" />
+                  <Icon name="close_rounded" size={14} color={Colors.white} />
                 </span>
               </button>
             </motion.li>
@@ -224,7 +225,7 @@ export function AttachmentGrid({
       </ul>
 
       <p className="flex items-start font-inter text-[11.5px] leading-[1.45]" style={{ color: "#8A839A", marginTop: 8, gap: 5 }}>
-        <Icon name="lock_outline_rounded" size={13} color="#A9A3B8" />
+        <Icon name="lock_outline_rounded" size={13} color={Colors.lavenderHint} />
         <span>{hint}</span>
       </p>
 

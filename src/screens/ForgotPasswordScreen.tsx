@@ -22,6 +22,7 @@ import { ApiError } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { NeuDepth } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
+import { Colors } from "@/lib/colors";
 
 export function ForgotPasswordScreen() {
   return (
@@ -96,7 +97,7 @@ function ForgotPasswordBody() {
         </NeuButton>
         <div style={{ height: 12 }} />
 
-        <TextLink padded onClick={() => router.push(Routes.authLogin)} style={bhai(15, 500, "#5826A8", -0.15)}>
+        <TextLink padded onClick={() => router.push(Routes.authLogin)} style={bhai(15, 500, Colors.violetInk, -0.15)}>
           Quay lại đăng nhập
         </TextLink>
       </form>

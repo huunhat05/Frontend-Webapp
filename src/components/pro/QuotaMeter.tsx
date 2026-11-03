@@ -4,12 +4,13 @@ import { motion } from "motion/react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { quotaExhausted, type Quota } from "@/lib/api/models";
 import { ProColors } from "./ProBadge";
+import { Colors } from "@/lib/colors";
 
 /** Thanh "đã dùng x/y lượt hôm nay" (trang Pro, hồ sơ) — port quota_meter.dart. */
 export function QuotaMeter({ icon, label, quota }: { icon: IconName; label: string; quota: Quota }) {
   const ratio = quota.limit === 0 ? 0 : quota.used / quota.limit;
   const full = quotaExhausted(quota);
-  const barColor = full ? "#DC2626" : ProColors.violet;
+  const barColor = full ? Colors.red600 : ProColors.violet;
   return (
     <div className="flex items-center" role="group" aria-label={`${label}: đã dùng ${quota.used} trên ${quota.limit} lượt hôm nay`}>
       <Icon name={icon} size={18} color={ProColors.muted} />
@@ -18,11 +19,11 @@ export function QuotaMeter({ icon, label, quota }: { icon: IconName; label: stri
           <span className="min-w-0 flex-1 font-inter text-[13px] font-medium" style={{ color: ProColors.ink }}>
             {label}
           </span>
-          <span className="font-inter text-[12px] font-bold" style={{ color: full ? "#B91C1C" : ProColors.muted }}>
+          <span className="font-inter text-[12px] font-bold" style={{ color: full ? Colors.danger : ProColors.muted }}>
             {quota.used}/{quota.limit}
           </span>
         </div>
-        <div className="mt-1.5 overflow-hidden" style={{ height: 6, borderRadius: 4, background: "#E9E4F2" }}>
+        <div className="mt-1.5 overflow-hidden" style={{ height: 6, borderRadius: 4, background: Colors.lavenderLine }}>
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${Math.min(1, Math.max(0, ratio)) * 100}%` }}

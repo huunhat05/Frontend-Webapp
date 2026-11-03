@@ -1,6 +1,7 @@
 import { NeuCard, NeuSurface } from "@/components/neu";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { NeuDepth, NeuTones, type NeuTone } from "@/lib/neu";
+import { Colors } from "@/lib/colors";
 
 /**
  * Vỏ dialog neu dùng chung (port NeuDialogShell): card nổi r28, ô icon neu
@@ -13,7 +14,7 @@ export function NeuDialogShell({
   message,
   actions,
   iconTone = NeuTones.primarySoft,
-  iconColor = "#4F46E5",
+  iconColor = Colors.primary,
 }: {
   icon: IconName;
   title: string;
@@ -44,7 +45,7 @@ export function NeuDialogShell({
 export function TextButton({
   children,
   onClick,
-  color = "#4F46E5",
+  color = Colors.primary,
   className,
   disabled,
 }: {

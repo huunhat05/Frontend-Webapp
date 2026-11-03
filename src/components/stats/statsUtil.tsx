@@ -5,11 +5,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { animate } from "motion/react";
 
-export const INK = "#1F2937";
-export const MUTED = "#6B7280";
-export const FAINT = "#9CA3AF";
-export const VIOLET = "#7C3AED";
-export const TRACK = "#E2D9F0";
 
 /** Chiều rộng vùng nội dung từ đó chuyển layout nhiều cột (kWideContentWidth). */
 export const WIDE_CONTENT_WIDTH = 760;

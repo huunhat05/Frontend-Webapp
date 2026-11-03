@@ -9,6 +9,7 @@ import { SparkleField } from "@/components/brand/BrandBackdrop";
 import { NeuTextField, type NeuTextFieldProps } from "@/components/neu";
 import { NeuRadius, NeuColors } from "@/lib/neu";
 import { SafeArea, useAuthCompact } from "./AuthFrame";
+import { Colors, Alpha } from "@/lib/colors";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -39,7 +40,7 @@ export const GENERIC_ERROR = "Có lỗi xảy ra, vui lòng thử lại.";
 export function AuthHeroBackground({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative h-full overflow-hidden" style={{ background: BrandColors.gradient }}>
-      <SparkleField color="#FFFFFF" opacity={0.5} />
+      <SparkleField color={Colors.white} opacity={0.5} />
       <div aria-hidden className="pointer-events-none absolute" style={{ right: -36, top: 24, opacity: 0.12, transform: "rotate(0.18rad)" }}>
         <img src="/images/logo_mark_white.png" alt="" width={170} height={179} style={{ width: 170, height: "auto" }} />
       </div>
@@ -61,7 +62,7 @@ export function AuthHeroHeader({ title, subtitle }: { title: string; subtitle: s
         style={{ height: compact ? 54 : 70, width: "auto" }}
       />
       <div style={{ height: compact ? 10 : 16 }} />
-      <h1 className="text-center" style={bhai(compact ? 28 : 32, 700, "#FFFFFF", -0.3, { lineHeight: 1.1 })}>
+      <h1 className="text-center" style={bhai(compact ? 28 : 32, 700, Colors.white, -0.3, { lineHeight: 1.1 })}>
         {title}
       </h1>
       <p className="whitespace-pre-line text-center" style={{ ...bhai(16, 500, "rgba(255,255,255,0.88)", 0), marginTop: 6, lineHeight: 1.35 }}>
@@ -116,7 +117,7 @@ export function AuthSheetLayout({ header, children }: { header: React.ReactNode;
 
 // Baloo Bhai 2 có ascent lớn → trình duyệt đặt chữ trong <input> cao hơn
 // Flutter ~4px; đệm trên 8px kéo tâm chữ xuống đúng chỗ.
-export const pillInputStyle = bhai(18, 500, "#000000", -0.18, { paddingTop: 8 });
+export const pillInputStyle = bhai(18, 500, Colors.black, -0.18, { paddingTop: 8 });
 
 /** Ô nhập neu lõm dạng viên thuốc (Baloo Bhai 2 18). */
 export function PillField(props: NeuTextFieldProps) {
@@ -175,9 +176,9 @@ export function TextLink({
 export function OrDivider({ label }: { label: string }) {
   return (
     <div className="flex items-center">
-      <div className="flex-1" style={{ height: 1.5, background: "linear-gradient(to right, transparent, rgba(0,0,0,0.26))" }} />
-      <span style={{ ...bhai(17, 700, "rgba(0,0,0,0.54)", -0.17), padding: "0 12px" }}>{label}</span>
-      <div className="flex-1" style={{ height: 1.5, background: "linear-gradient(to right, rgba(0,0,0,0.26), transparent)" }} />
+      <div className="flex-1" style={{ height: 1.5, background: `linear-gradient(to right, transparent, ${Alpha.black26})` }} />
+      <span style={{ ...bhai(17, 700, Alpha.black54, -0.17), padding: "0 12px" }}>{label}</span>
+      <div className="flex-1" style={{ height: 1.5, background: `linear-gradient(to right, ${Alpha.black26}, transparent)` }} />
     </div>
   );
 }
@@ -199,7 +200,7 @@ export function ResendRow({ isLoading, cooldownRemaining, onResend }: { isLoadin
   const disabled = isLoading || inCooldown;
   const label = inCooldown ? `Gửi lại mã (${cooldownRemaining}s)` : isLoading ? "Đang gửi..." : "Gửi lại mã";
   return (
-    <TextLink padded disabled={disabled} onClick={onResend} style={bhai(14, 500, disabled ? "#9A9A9A" : "#5826A8", -0.14)}>
+    <TextLink padded disabled={disabled} onClick={onResend} style={bhai(14, 500, disabled ? "#9A9A9A" : Colors.violetInk, -0.14)}>
       {label}
     </TextLink>
   );

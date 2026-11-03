@@ -24,6 +24,7 @@ import { ApiError } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { NeuDepth } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
+import { Colors } from "@/lib/colors";
 
 const COOLDOWN_SECONDS = 60;
 
@@ -114,7 +115,7 @@ function ResetPasswordBody() {
         }}
       >
         {/* Email đích (chỉ đọc) */}
-        <p className="break-all text-center" style={bhai(14, 500, "#5826A8", -0.14)}>
+        <p className="break-all text-center" style={bhai(14, 500, Colors.violetInk, -0.14)}>
           {email}
         </p>
         <div style={{ height: 16 }} />
@@ -178,7 +179,7 @@ function ResetPasswordBody() {
         <ResendRow isLoading={resending} cooldownRemaining={remaining} onResend={() => void resend()} />
         <div style={{ height: 18 }} />
 
-        <TextLink padded onClick={() => router.push(Routes.authLogin)} style={bhai(15, 500, "#5826A8", -0.15)}>
+        <TextLink padded onClick={() => router.push(Routes.authLogin)} style={bhai(15, 500, Colors.violetInk, -0.15)}>
           Quay lại đăng nhập
         </TextLink>
       </form>

@@ -15,6 +15,7 @@ import { prefs } from "@/lib/api/tokens";
 import type { AppStatus } from "@/lib/api/models";
 import { useAppStatus } from "@/lib/query";
 import { useAuth } from "@/stores/auth";
+import { Colors } from "@/lib/colors";
 
 type UpdateInfo = NonNullable<AppStatus["update"]>;
 type Announcement = AppStatus["announcement"];
@@ -47,7 +48,7 @@ function UpdateDialog({ info, close }: { info: UpdateInfo; close: () => void }) 
           </NeuButton>
           {!info.forceUpdate && (
             <div style={{ marginTop: 4 }}>
-              <TextButton onClick={close} color="#6B7280" className="w-full font-medium!">
+              <TextButton onClick={close} color={Colors.ink2} className="w-full font-medium!">
                 Để sau
               </TextButton>
             </div>
@@ -87,12 +88,12 @@ function AnnouncementDialog({ announcement, close }: { announcement: Announcemen
                   width: 18,
                   height: 18,
                   borderRadius: 5,
-                  background: dontShowAgain ? "#4F46E5" : "transparent",
-                  border: dontShowAgain ? "2px solid #4F46E5" : "2px solid #6B7280",
+                  background: dontShowAgain ? Colors.primary : "transparent",
+                  border: dontShowAgain ? `2px solid ${Colors.primary}` : `2px solid ${Colors.ink2}`,
                   transition: "background-color 120ms, border-color 120ms",
                 }}
               >
-                {dontShowAgain && <Icon name="check_rounded" size={14} color="#FFFFFF" />}
+                {dontShowAgain && <Icon name="check_rounded" size={14} color={Colors.white} />}
               </span>
             </span>
             <span className="min-w-0 font-inter text-[13px] text-ink-2">Không hiển thị lại thông báo này</span>

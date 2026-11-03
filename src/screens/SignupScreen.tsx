@@ -26,6 +26,7 @@ import { authApi } from "@/lib/api/endpoints";
 import { NeuDepth, NeuTones } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
 import { useAuth } from "@/stores/auth";
+import { Colors } from "@/lib/colors";
 
 const GENDERS = [
   ["MALE", "Nam"],
@@ -178,7 +179,7 @@ function SignupBody() {
             height={fieldH}
             error={dobTouched ? dobError : null}
             textStyle={pillInputStyle}
-            hintStyle={bhai(18, 500, "#7A7A7A", -0.18)}
+            hintStyle={bhai(18, 500, Colors.neuHint, -0.18)}
             label="Ngày sinh"
           />
           <input
@@ -202,8 +203,8 @@ function SignupBody() {
           height={compact ? 50 : 54}
           error={genderTouched ? genderError : null}
           thumbTone={NeuTones.authPurple}
-          selectedStyle={bhai(16, 700, "#5826A8", -0.16)}
-          unselectedStyle={bhai(16, 600, "#000000", -0.16)}
+          selectedStyle={bhai(16, 700, Colors.violetInk, -0.16)}
+          unselectedStyle={bhai(16, 600, Colors.black, -0.16)}
           label="Giới tính"
         />
         <div style={{ height: gap }} />
@@ -246,8 +247,8 @@ function SignupBody() {
         <div style={{ height: compact ? 10 : 14 }} />
 
         <div className="flex items-center justify-center whitespace-nowrap">
-          <span style={bhai(15, 500, "#000000", -0.15)}>Bạn đã có tài khoản ? </span>
-          <TextLink onClick={() => router.push(Routes.authLogin)} style={bhai(15, 500, "#5826A8", -0.15)}>
+          <span style={bhai(15, 500, Colors.black, -0.15)}>Bạn đã có tài khoản ? </span>
+          <TextLink onClick={() => router.push(Routes.authLogin)} style={bhai(15, 500, Colors.violetInk, -0.15)}>
             Đăng nhập ngay
           </TextLink>
         </div>

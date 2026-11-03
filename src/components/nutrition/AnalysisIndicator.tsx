@@ -14,6 +14,7 @@ import { NAV_ROUTES, Routes } from "@/lib/routes";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { useAnalysis, type AnalysisStatus } from "@/stores/analysis";
 import { useCapture } from "@/stores/capture";
+import { Colors } from "@/lib/colors";
 
 const COPY: Record<AnalysisStatus, { title: string; subtitle: string }> = {
   analyzing: { title: "AI đang phân tích món ăn…", subtitle: "Bạn cứ dùng app, xong sẽ báo" },
@@ -106,21 +107,21 @@ export function AnalysisIndicator() {
                   }}
                 >
                   {job.status === "analyzing" ? (
-                    <Ring size={20} color="#fff" stroke={2.5} />
+                    <Ring size={20} color={Colors.white} stroke={2.5} />
                   ) : (
-                    <Icon name={job.status === "success" ? "check_rounded" : "priority_high_rounded"} size={22} color="#fff" />
+                    <Icon name={job.status === "success" ? "check_rounded" : "priority_high_rounded"} size={22} color={Colors.white} />
                   )}
                 </span>
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-inter text-[13.5px] font-bold" style={{ color: "#1F2937" }}>
+                <span className="block truncate font-inter text-[13.5px] font-bold" style={{ color: Colors.inkSoft }}>
                   {COPY[job.status].title}
                 </span>
-                <span className="block truncate font-inter text-[12px]" style={{ color: "#6B7280" }}>
+                <span className="block truncate font-inter text-[12px]" style={{ color: Colors.ink2 }}>
                   {COPY[job.status].subtitle}
                 </span>
               </span>
-              <Icon name="chevron_right_rounded" size={22} color="#7C3AED" />
+              <Icon name="chevron_right_rounded" size={22} color={Colors.secondary} />
             </button>
             {job.status !== "analyzing" && (
               <button
@@ -130,7 +131,7 @@ export function AnalysisIndicator() {
                 className="flex shrink-0 cursor-pointer items-center justify-center rounded-full"
                 style={{ width: 36, height: 36 }}
               >
-                <Icon name="close_rounded" size={18} color="#9CA3AF" />
+                <Icon name="close_rounded" size={18} color={Colors.hint} />
               </button>
             )}
           </div>

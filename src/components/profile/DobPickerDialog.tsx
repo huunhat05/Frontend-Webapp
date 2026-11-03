@@ -9,9 +9,9 @@ import { NeuCard } from "@/components/neu";
 import { showDialog } from "@/components/overlay/overlay";
 import { TextButton } from "@/components/overlay/NeuDialogShell";
 import { NeuTones } from "@/lib/neu";
+import { Colors } from "@/lib/colors";
 
 const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-const VIOLET = "#5826A8";
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const pad = (n: number) => String(n).padStart(2, "0");
 const fmt = (d: Date) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
@@ -46,14 +46,14 @@ function DobPicker({ initial, first, last, onClose }: { initial: Date; first: Da
     <NeuCard raised padding={0} radius={28} tone={NeuTones.mainWhite} className="overflow-hidden">
       <div role="group" aria-label="Chọn ngày sinh">
         <div style={{ padding: "20px 24px 12px" }}>
-          <div className="font-inter text-[12px] font-medium" style={{ color: "#6B7280" }}>
+          <div className="font-inter text-[12px] font-medium" style={{ color: Colors.ink2 }}>
             Chọn ngày sinh
           </div>
-          <div className="mt-1 font-baloo text-[28px] font-bold leading-[1.2]" style={{ color: "#1F2937" }} aria-live="polite">
+          <div className="mt-1 font-baloo text-[28px] font-bold leading-[1.2]" style={{ color: Colors.inkSoft }} aria-live="polite">
             {fmt(selected)}
           </div>
         </div>
-        <div style={{ height: 1, background: "#E9E4F2" }} />
+        <div style={{ height: 1, background: Colors.lavenderLine }} />
         <div className="flex items-center" style={{ padding: "8px 12px 0 20px" }}>
           <button
             type="button"
@@ -61,7 +61,7 @@ function DobPicker({ initial, first, last, onClose }: { initial: Date; first: Da
             aria-expanded={yearMode}
             aria-label={`Tháng ${view.m + 1} năm ${view.y}, chọn năm`}
             className="flex min-h-11 items-center rounded-full px-1 font-inter text-[14px] font-semibold transition-colors hover:bg-black/[0.04]"
-            style={{ color: "#1F2937", cursor: "pointer" }}
+            style={{ color: Colors.inkSoft, cursor: "pointer" }}
           >
             Tháng {view.m + 1}, {view.y}
             <Icon name="keyboard_arrow_down_rounded" size={20} style={{ transform: yearMode ? "rotate(180deg)" : undefined, transition: "transform 200ms" }} />
@@ -96,8 +96,8 @@ function DobPicker({ initial, first, last, onClose }: { initial: Date; first: Da
                   height: 36,
                   width: 72,
                   cursor: "pointer",
-                  background: y === view.y ? VIOLET : "transparent",
-                  color: y === view.y ? "#fff" : "#1F2937",
+                  background: y === view.y ? Colors.violetInk : "transparent",
+                  color: y === view.y ? Colors.white : Colors.inkSoft,
                   fontWeight: y === view.y ? 700 : 400,
                 }}
               >
@@ -109,7 +109,7 @@ function DobPicker({ initial, first, last, onClose }: { initial: Date; first: Da
           <div style={{ padding: "4px 12px 0", height: 264 }}>
             <div className="grid grid-cols-7">
               {WEEKDAYS.map((w) => (
-                <span key={w} className="flex h-8 items-center justify-center font-inter text-[12px] font-medium" style={{ color: "#6B7280" }}>
+                <span key={w} className="flex h-8 items-center justify-center font-inter text-[12px] font-medium" style={{ color: Colors.ink2 }}>
                   {w}
                 </span>
               ))}
@@ -134,10 +134,10 @@ function DobPicker({ initial, first, last, onClose }: { initial: Date; first: Da
                       width: 40,
                       height: 40,
                       cursor: disabled ? "default" : "pointer",
-                      background: isSel ? VIOLET : "transparent",
-                      color: isSel ? "#fff" : "#1F2937",
+                      background: isSel ? Colors.violetInk : "transparent",
+                      color: isSel ? Colors.white : Colors.inkSoft,
                       fontWeight: isSel ? 700 : 400,
-                      border: isToday && !isSel ? `1px solid ${VIOLET}` : "1px solid transparent",
+                      border: isToday && !isSel ? `1px solid ${Colors.violetInk}` : "1px solid transparent",
                     }}
                   >
                     {day}
@@ -148,10 +148,10 @@ function DobPicker({ initial, first, last, onClose }: { initial: Date; first: Da
           </div>
         )}
         <div className="flex justify-end gap-2" style={{ padding: "8px 16px 12px" }}>
-          <TextButton color="#6B7280" onClick={() => onClose()}>
+          <TextButton color={Colors.ink2} onClick={() => onClose()}>
             Huỷ
           </TextButton>
-          <TextButton color={VIOLET} onClick={() => onClose(selected)}>
+          <TextButton color={Colors.violetInk} onClick={() => onClose(selected)}>
             Chọn
           </TextButton>
         </div>
@@ -171,7 +171,7 @@ function NavButton({ label, icon, disabled, onClick }: { label: string; icon: "c
       className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/[0.05] disabled:opacity-30"
       style={{ cursor: disabled ? "default" : "pointer" }}
     >
-      <Icon name={icon} size={24} color="#1F2937" />
+      <Icon name={icon} size={24} color={Colors.inkSoft} />
     </button>
   );
 }

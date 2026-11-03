@@ -15,6 +15,7 @@ import { nutritionApi } from "@/lib/api/endpoints";
 import type { MealEntry, MealItem, MealItemInput } from "@/lib/api/models";
 import { formatApiDate, sameDay } from "@/lib/format";
 import { useMealSave } from "@/lib/mealSave";
+import { Colors } from "@/lib/colors";
 
 export interface MealItemFormSheetOptions {
   meal: MealEntry;
@@ -34,9 +35,8 @@ export function showMealItemFormSheet({ meal, selectedDate, existingItem }: Meal
 // Dart: v == v.roundToDouble() ? toStringAsFixed(0) : v.toString()
 const fmtNum = (v: number) => (v === Math.round(v) ? fmtInt(v) : String(v));
 
-const INK = "#1F2937";
 
-const FIELD_STYLE: React.CSSProperties = { fontSize: 14, color: INK };
+const FIELD_STYLE: React.CSSProperties = { fontSize: 14, color: Colors.inkSoft };
 
 type FieldKey = "name" | "quantity" | "unit" | "calories" | "protein" | "fat" | "carbs";
 type Errors = Partial<Record<FieldKey, string>>;
@@ -190,13 +190,13 @@ export function MealItemFormSheet({
     <div
       className="overflow-y-auto overscroll-contain"
       style={{
-        background: "#FFFFFF",
+        background: Colors.white,
         borderRadius: "28px 28px 0 0",
         padding: "12px 20px calc(24px + var(--sheet-bottom-inset, env(safe-area-inset-bottom)))",
       }}
     >
       {/* Đặt màu gợi ý (hint) của Flutter: B8BEC8, cỡ 14. */}
-      <style>{`.meal-item-form .neu-input::placeholder{color:#B8BEC8;font-size:14px}`}</style>
+      <style>{`.meal-item-form .neu-input::placeholder{color:${Colors.placeholder};font-size:14px}`}</style>
       <form
         className="meal-item-form"
         noValidate
@@ -206,9 +206,9 @@ export function MealItemFormSheet({
         }}
       >
         <div className="flex justify-center" style={{ marginBottom: 16 }}>
-          <span className="block" style={{ width: 40, height: 4, borderRadius: 2, background: "#E5E7EB" }} />
+          <span className="block" style={{ width: 40, height: 4, borderRadius: 2, background: Colors.border }} />
         </div>
-        <h2 className="font-baloo" style={{ fontSize: 18, fontWeight: 700, color: INK, lineHeight: 1.4 }}>
+        <h2 className="font-baloo" style={{ fontSize: 18, fontWeight: 700, color: Colors.inkSoft, lineHeight: 1.4 }}>
           {isEdit ? `Sửa món · ${meal.name}` : `Thêm món · ${meal.name}`}
         </h2>
         <div style={{ height: 16 }} />
@@ -272,7 +272,7 @@ export function MealItemFormSheet({
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <div className="font-inter" style={{ fontSize: 12, fontWeight: 600, color: "#4B5563" }}>
+    <div className="font-inter" style={{ fontSize: 12, fontWeight: 600, color: Colors.inkSubtle }}>
       {children}
     </div>
   );

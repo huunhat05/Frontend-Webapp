@@ -1,10 +1,11 @@
+import { Colors } from "@/lib/colors";
 /* eslint-disable @next/next/no-img-element */
 
 export const BrandColors = {
-  top: "#A957D7",
-  bottom: "#ABC1FD",
-  deep: "#7C3AED",
-  gradient: "linear-gradient(to bottom, #A957D7, #ABC1FD)",
+  top: Colors.brandTop,
+  bottom: Colors.brandBottom,
+  deep: Colors.secondary,
+  gradient: `linear-gradient(to bottom, ${Colors.brandTop}, ${Colors.brandBottom})`,
 };
 
 /** Logo app bo góc kiểu app icon (~24% cạnh) — port AppLogo. */

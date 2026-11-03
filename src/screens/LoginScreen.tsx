@@ -23,6 +23,7 @@ import { NeuDepth } from "@/lib/neu";
 import { Routes } from "@/lib/routes";
 import { useAuth } from "@/stores/auth";
 import { BrandColors } from "@/components/brand/AppLogo";
+import { Colors } from "@/lib/colors";
 
 export function LoginScreen() {
   return (
@@ -129,7 +130,7 @@ function LoginBody() {
 
         {/* Quên mật khẩu? */}
         <div className="flex justify-end">
-          <TextLink onClick={() => router.push(Routes.authForgotPassword)} style={bhai(13, 500, "#5826A8", -0.13)}>
+          <TextLink onClick={() => router.push(Routes.authForgotPassword)} style={bhai(13, 500, Colors.violetInk, -0.13)}>
             Quên mật khẩu?
           </TextLink>
         </div>
@@ -149,8 +150,8 @@ function LoginBody() {
         <div style={{ height: compact ? 10 : 14 }} />
 
         <div className="flex items-center justify-center whitespace-nowrap">
-          <span style={bhai(15, 500, "#000000", -0.15)}>Chưa có tài khoản ? </span>
-          <TextLink onClick={() => router.push(Routes.authSignup)} style={bhai(15, 500, "#5826A8", -0.15)}>
+          <span style={bhai(15, 500, Colors.black, -0.15)}>Chưa có tài khoản ? </span>
+          <TextLink onClick={() => router.push(Routes.authSignup)} style={bhai(15, 500, Colors.violetInk, -0.15)}>
             Đăng ký ngay
           </TextLink>
         </div>

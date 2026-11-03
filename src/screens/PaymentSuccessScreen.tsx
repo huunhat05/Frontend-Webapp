@@ -15,6 +15,7 @@ import { CheckoutSteps, ProNote, ProPage } from "@/components/pro/ProWidgets";
 import { BILLING, type BillingCycle } from "@/lib/api/models";
 import { useEntitlements } from "@/lib/query";
 import { Routes } from "@/lib/routes";
+import { Colors, Alpha } from "@/lib/colors";
 
 export function PaymentSuccessScreen() {
   const router = useRouter();
@@ -50,7 +51,7 @@ export function PaymentSuccessScreen() {
                       <span className="ml-3 min-w-0 flex-1 font-inter text-[13.5px]" style={{ color: ProColors.ink }}>
                         {text}
                       </span>
-                      <Icon name="check_circle_rounded" size={18} color="#0A8A60" />
+                      <Icon name="check_circle_rounded" size={18} color={Colors.successInk} />
                     </div>
                   ))}
                 </div>
@@ -84,7 +85,7 @@ function CelebrateBadge() {
       style={{ width: 132, height: 132 }}
     >
       <span className="absolute rounded-full" style={{ width: 132, height: 132, background: "rgba(124,58,237,0.08)" }} />
-      <span className="absolute rounded-full" style={{ width: 104, height: 104, background: "rgba(124,58,237,0.12)" }} />
+      <span className="absolute rounded-full" style={{ width: 104, height: 104, background: Alpha.violet12 }} />
       <span className="relative">
         <ProIconTile icon="workspace_premium_rounded" size={76} />
       </span>

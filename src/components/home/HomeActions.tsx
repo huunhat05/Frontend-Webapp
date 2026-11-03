@@ -10,9 +10,9 @@ import { NeuCard } from "@/components/neu";
 import { NeuTones, withAlpha } from "@/lib/neu";
 import type { HomeSummary, MealEntry, MealType } from "@/lib/api/models";
 import { useNutritionDay } from "@/lib/query";
-import { FOCUS, HS, INK, VIOLET } from "@/components/home/HomeParts";
-import { SUBTLE } from "@/components/home/HomeHero";
+import { FOCUS, HS } from "@/components/home/HomeParts";
 import { mealGuidance, nextMeal } from "@/components/home/homeLogic";
+import { Colors, Alpha } from "@/lib/colors";
 
 type Today = HomeSummary["today"];
 
@@ -28,9 +28,9 @@ const SLOT_ORDER: MealType[] = ["BREAKFAST", "LUNCH", "DINNER", "SNACK"];
 // Màu theo bữa chỉ dùng cho chip icon (nền nhạt) — nút chính luôn là gradient tím–hồng của thương hiệu.
 const MEAL_COLORS: Record<MealType, string> = {
   BREAKFAST: "#0284C7",
-  LUNCH: "#D97706",
+  LUNCH: Colors.amber600,
   DINNER: "#9333EA",
-  SNACK: "#059669",
+  SNACK: Colors.emerald600,
 };
 const MEAL_ICONS: Record<MealType, IconName> = {
   BREAKFAST: "wb_twilight_rounded",
@@ -82,7 +82,7 @@ function MealSlot({ slot, isNext, onOpenStats, onAdd }: { slot: SlotData; isNext
       className={`flex min-w-0 flex-col items-center rounded-2xl ${FOCUS}`}
       style={{ gap: 4, cursor: "pointer", padding: 0, background: "none" }}
     >
-      <span className="font-inter" style={{ fontSize: 12, fontWeight: isNext ? 700 : 600, color: isNext ? VIOLET : SUBTLE, lineHeight: 1.2 }}>
+      <span className="font-inter" style={{ fontSize: 12, fontWeight: isNext ? 700 : 600, color: isNext ? Colors.secondary : Colors.inkSubtle, lineHeight: 1.2 }}>
         {MEAL_SHORT[type]}
       </span>
       <span
@@ -90,9 +90,9 @@ function MealSlot({ slot, isNext, onOpenStats, onAdd }: { slot: SlotData; isNext
         style={{
           height: THUMB_H,
           borderRadius: 16,
-          background: logged ? withAlpha(color, 0.12) : "#fff",
-          border: logged ? "none" : `1.5px dashed ${isNext ? VIOLET : "rgba(124,58,237,0.4)"}`,
-          boxShadow: isNext && !logged ? "0 0 0 3px rgba(124,58,237,0.14)" : "none",
+          background: logged ? withAlpha(color, 0.12) : Colors.white,
+          border: logged ? "none" : `1.5px dashed ${isNext ? Colors.secondary : "rgba(124,58,237,0.4)"}`,
+          boxShadow: isNext && !logged ? `0 0 0 3px ${Alpha.violet14}` : "none",
         }}
       >
         {logged ? (
@@ -112,10 +112,10 @@ function MealSlot({ slot, isNext, onOpenStats, onAdd }: { slot: SlotData; isNext
             <Icon name={MEAL_ICONS[type]} size={26} color={color} />
           )
         ) : (
-          <Icon name="add_rounded" size={26} color={VIOLET} />
+          <Icon name="add_rounded" size={26} color={Colors.secondary} />
         )}
       </span>
-      <span className="font-inter" style={{ fontSize: 12, fontWeight: logged ? 600 : 500, color: logged ? INK : SUBTLE, lineHeight: 1.2, whiteSpace: "nowrap" }}>
+      <span className="font-inter" style={{ fontSize: 12, fontWeight: logged ? 600 : 500, color: logged ? Colors.inkSoft : Colors.inkSubtle, lineHeight: 1.2, whiteSpace: "nowrap" }}>
         {caption}
       </span>
     </button>
@@ -134,7 +134,7 @@ export function ActionsArea({
   onOpenStats: () => void;
 }) {
   const meal = nextMeal(today.loggedMealTypes, new Date().getHours());
-  const color = meal == null ? "#059669" : MEAL_COLORS[meal];
+  const color = meal == null ? Colors.emerald600 : MEAL_COLORS[meal];
   const title = meal == null ? "Đã ghi đủ 3 bữa chính" : MEAL_LABEL[meal];
   const subtitle = mealGuidance(today, meal);
 
@@ -159,13 +159,13 @@ export function ActionsArea({
           <Icon name={meal == null ? "check_rounded" : MEAL_ICONS[meal]} size={24} color={color} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-inter" style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: 0.3, color: SUBTLE }}>
+          <p className="font-inter" style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: 0.3, color: Colors.inkSubtle }}>
             {meal == null ? "HÔM NAY" : "BỮA TIẾP THEO"}
           </p>
           <p className="truncate font-baloo" style={{ ...HS.cardTitle, fontSize: 18 }}>
             {title}
           </p>
-          <p className="font-inter" style={{ ...HS.body, color: SUBTLE, marginTop: 2 }}>
+          <p className="font-inter" style={{ ...HS.body, color: Colors.inkSubtle, marginTop: 2 }}>
             {subtitle}
           </p>
         </div>
@@ -188,13 +188,13 @@ export function ActionsArea({
             flex: 2,
             height: 56,
             borderRadius: 20,
-            background: "linear-gradient(to bottom right, #7C3AED, #DB2777)",
+            background: `linear-gradient(to bottom right, ${Colors.secondary}, ${Colors.pink600})`,
             boxShadow: "0 8px 20px rgba(124,58,237,0.30)",
-            color: "#fff",
+            color: Colors.white,
             cursor: "pointer",
           }}
         >
-          <Icon name="photo_camera_rounded" size={24} color="#fff" />
+          <Icon name="photo_camera_rounded" size={24} color={Colors.white} />
           <span className="truncate font-baloo" style={{ fontSize: 17, fontWeight: 700, marginLeft: 8 }}>
             Chụp bữa ăn
           </span>
@@ -212,8 +212,8 @@ export function ActionsArea({
             cursor: "pointer",
           }}
         >
-          <Icon name="auto_awesome_rounded" size={20} color={VIOLET} />
-          <span className="truncate font-baloo" style={{ fontSize: 15, fontWeight: 700, color: INK, marginLeft: 6 }}>
+          <Icon name="auto_awesome_rounded" size={20} color={Colors.secondary} />
+          <span className="truncate font-baloo" style={{ fontSize: 15, fontWeight: 700, color: Colors.inkSoft, marginLeft: 6 }}>
             Gợi ý món
           </span>
         </button>

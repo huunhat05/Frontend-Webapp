@@ -26,6 +26,7 @@ import { BILLING, isPro, type BillingCycle, type Entitlements, type PlanPrice, t
 import { formatVnd } from "@/lib/format";
 import { useEntitlements, usePlanPricing } from "@/lib/query";
 import { Routes } from "@/lib/routes";
+import { Colors } from "@/lib/colors";
 
 export function ProScreen() {
   const router = useRouter();
@@ -147,7 +148,7 @@ function Hero({ wide }: { wide: boolean }) {
     <div className="flex flex-col" style={{ alignItems: wide ? "flex-start" : "center", textAlign: wide ? "left" : "center" }}>
       <div style={{ height: 8 }} />
       <ProIconTile size={wide ? 72 : 64} />
-      <h2 className="mt-4 font-baloo font-bold" style={{ fontSize, lineHeight: 1.2, color: "#111827" }}>
+      <h2 className="mt-4 font-baloo font-bold" style={{ fontSize, lineHeight: 1.2, color: Colors.ink }}>
         Ăn uống khoa học
         <br />
         <span
@@ -203,16 +204,16 @@ function FirstPurchaseBanner({ percent, selected, onSelect }: { percent: number;
         minHeight: 56,
         padding: "12px 14px",
         borderRadius: 18,
-        background: "linear-gradient(to right, #FCE7F3, #F3ECFF)",
+        background: `linear-gradient(to right, #FCE7F3, ${Colors.violetTintLight})`,
         border: "1px solid #F5C2DD",
       }}
     >
       <span
         className="flex shrink-0 items-center justify-center rounded-xl"
-        style={{ width: 36, height: 36, background: "#BE185D" }}
+        style={{ width: 36, height: 36, background: Colors.pink700 }}
         aria-hidden
       >
-        <Icon name="local_offer_rounded" size={20} color="#fff" />
+        <Icon name="local_offer_rounded" size={20} color={Colors.white} />
       </span>
       <span className="ml-3 min-w-0 flex-1">
         <span className="block font-baloo text-[15px] font-bold" style={{ color: "#9D174D" }}>
@@ -254,9 +255,9 @@ function CurrentProCard({ e }: { e: Entitlements }) {
       className="flex items-center"
       style={{
         padding: 18,
-        background: "linear-gradient(to right, #F3ECFF, #FFF4E6)",
+        background: `linear-gradient(to right, ${Colors.violetTintLight}, ${Colors.warmTint})`,
         borderRadius: 22,
-        border: "1px solid #E4D6FA",
+        border: `1px solid ${Colors.violetBorder}`,
       }}
     >
       <ProIconTile icon="workspace_premium_rounded" size={46} />

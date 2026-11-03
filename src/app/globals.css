@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-/* Token màu/font — lấy từ lib/theme (app_colors.dart, neu_tokens.dart). */
+/* Token màu/font — lấy từ lib/theme (app_colors.dart, neu_tokens.dart).
+   Màu: phía TS là src/lib/colors.ts (xem ánh xạ tên ở đầu file đó); giữ hai bên cùng giá trị. */
 @theme {
   --font-inter: var(--nf-inter), system-ui, sans-serif;
   --font-baloo: var(--nf-baloo2), var(--nf-inter), sans-serif;
@@ -18,6 +19,7 @@
   --color-warning: #f59e0b;
   --color-warning-light: #fef3c7;
   --color-ink: #111827;
+  --color-ink-soft: #1f2937;
   --color-ink-2: #6b7280;
   --color-hint: #9ca3af;
   --color-border: #e5e7eb;
@@ -36,15 +38,15 @@
 }
 
 :root {
-  --neu-main: #f4f2f8;
-  --neu-auth: #eee6f6;
+  --neu-main: var(--color-neu-main);
+  --neu-auth: var(--color-neu-auth);
   color-scheme: light;
 }
 
 html,
 body {
   background: var(--neu-main);
-  color: #111827;
+  color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
@@ -83,28 +85,28 @@ textarea {
     -webkit-user-select: none;
   }
   .neu-btn:focus-visible {
-    outline: 2.5px solid #7b5ea7;
+    outline: 2.5px solid var(--color-violet-mid);
     outline-offset: 3px;
     border-radius: 999px;
   }
   button:focus-visible,
   a:focus-visible {
-    outline: 2.5px solid #7b5ea7;
+    outline: 2.5px solid var(--color-violet-mid);
     outline-offset: 2px;
   }
 
   .neu-input {
     font-family: var(--font-inter);
     font-size: 15px;
-    color: #111827;
+    color: var(--color-ink);
   }
   .neu-input::placeholder {
-    color: #7a7a7a;
+    color: var(--color-neu-hint);
     opacity: 1;
   }
   /* Autofill của trình duyệt không được phủ nền vàng lên vỏ neu. */
   .neu-input:-webkit-autofill {
-    -webkit-text-fill-color: #111827;
+    -webkit-text-fill-color: var(--color-ink);
     transition: background-color 600000s 0s;
   }
 

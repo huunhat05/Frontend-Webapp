@@ -36,6 +36,7 @@ import { canViewDate, type MealEntry, type MealItem } from "@/lib/api/models";
 import { sameDay, startOfDay } from "@/lib/format";
 import { qk, queryClient, useEntitlements, useNutritionDay } from "@/lib/query";
 import { useBreakpoint } from "@/lib/useBreakpoint";
+import { Colors } from "@/lib/colors";
 
 /** Bề ngang tối thiểu của cột bữa ăn (bản PC) để xếp được lưới 2 cột. */
 const MEAL_GRID_MIN_WIDTH = 600;
@@ -160,7 +161,7 @@ export function StatsScreen() {
       />
     ) : (
       <div className="flex min-h-[60dvh] items-center justify-center">
-        <Spinner size={36} stroke={4} color="#A78BFA" />
+        <Spinner size={36} stroke={4} color={Colors.violet400} />
       </div>
     );
   } else if (width > 0) {

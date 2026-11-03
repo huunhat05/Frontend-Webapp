@@ -9,15 +9,14 @@ import { NeuCard } from "@/components/neu";
 import { formatInt } from "@/lib/format";
 import { NeuTones } from "@/lib/neu";
 import type { HomeSummary } from "@/lib/api/models";
-import { Bar, FOCUS, HS, INK, VIOLET } from "@/components/home/HomeParts";
+import { Bar, FOCUS, HS } from "@/components/home/HomeParts";
+import { Colors, Alpha } from "@/lib/colors";
 
 type Today = HomeSummary["today"];
 type MacroKey = "protein" | "carbs" | "fat";
 
 /** Chữ phụ trên nền lavender — tương phản ≥ 4.5:1 (MUTED #6B7280 chỉ ~4.3). */
-export const SUBTLE = "#4B5563";
 /** Đỏ hồng đậm cho trạng thái vượt mục tiêu (luôn đi kèm chữ + icon). */
-export const OVER = "#BE123C";
 
 const RING_STROKE = 14;
 const INNER_STROKE = 7;
@@ -26,9 +25,9 @@ const RING_MS = 600;
 
 /** Màu & nhãn từng macro (nhãn ngắn dùng cho nút chuyển + chú thích vòng trong). */
 const MACROS: Record<MacroKey, { label: string; legend: string; color: string }> = {
-  protein: { label: "Đạm", legend: "Đạm (protein)", color: VIOLET },
-  carbs: { label: "Carb", legend: "Carb", color: "#DB2777" },
-  fat: { label: "Béo", legend: "Chất béo", color: "#B45309" },
+  protein: { label: "Đạm", legend: "Đạm (protein)", color: Colors.secondary },
+  carbs: { label: "Carb", legend: "Carb", color: Colors.pink600 },
+  fat: { label: "Béo", legend: "Chất béo", color: Colors.amber700 },
 };
 const MACRO_ORDER: MacroKey[] = ["protein", "carbs", "fat"];
 
@@ -98,7 +97,7 @@ function CalorieRing({
   const over = target != null && eaten > target;
   const mRatio = macroTarget == null || macroTarget <= 0 ? 0 : Math.min(1, Math.max(0, macroEaten / macroTarget));
   const mOver = macroTarget != null && macroTarget > 0 && macroEaten > macroTarget;
-  const mColor = mOver ? OVER : MACROS[macro].color;
+  const mColor = mOver ? Colors.rose700 : MACROS[macro].color;
 
   const disc = size - 2 * (RING_STROKE + RING_GAP + INNER_STROKE + 6);
   const discPos = (size - disc) / 2;
@@ -138,19 +137,19 @@ function CalorieRing({
           <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
             {over ? (
               <>
-                <stop offset="0%" stopColor="#FB7185" />
-                <stop offset="100%" stopColor={OVER} />
+                <stop offset="0%" stopColor={Colors.rose400} />
+                <stop offset="100%" stopColor={Colors.rose700} />
               </>
             ) : (
               <>
-                <stop offset="0%" stopColor="#A78BFA" />
-                <stop offset="55%" stopColor={VIOLET} />
-                <stop offset="100%" stopColor="#EC4899" />
+                <stop offset="0%" stopColor={Colors.violet400} />
+                <stop offset="55%" stopColor={Colors.secondary} />
+                <stop offset="100%" stopColor={Colors.pink500} />
               </>
             )}
           </linearGradient>
         </defs>
-        <RingArc size={size} stroke={RING_STROKE} inset={0} ratio={ratio} color={`url(#${gid})`} track="rgba(124,58,237,0.12)" />
+        <RingArc size={size} stroke={RING_STROKE} inset={0} ratio={ratio} color={`url(#${gid})`} track={Alpha.violet12} />
         <RingArc
           size={size}
           stroke={INNER_STROKE}
@@ -169,18 +168,18 @@ function CalorieRing({
           width: disc,
           height: disc,
           borderRadius: 999,
-          background: "#fff",
-          boxShadow: "0 4px 12px rgba(124,58,237,0.14)",
+          background: Colors.white,
+          boxShadow: `0 4px 12px ${Alpha.violet14}`,
         }}
       >
-        <span className="font-baloo" style={{ fontSize: 32, fontWeight: 700, lineHeight: 1, color: over ? OVER : INK }}>
+        <span className="font-baloo" style={{ fontSize: 32, fontWeight: 700, lineHeight: 1, color: over ? Colors.rose700 : Colors.inkSoft }}>
           {big}
         </span>
-        <span className="font-inter" style={{ fontSize: 12, fontWeight: 600, color: over ? OVER : SUBTLE, marginTop: 2 }}>
+        <span className="font-inter" style={{ fontSize: 12, fontWeight: 600, color: over ? Colors.rose700 : Colors.inkSubtle, marginTop: 2 }}>
           {caption}
         </span>
         {sub && (
-          <span className="font-inter" style={{ fontSize: 11.5, fontWeight: 500, color: SUBTLE, marginTop: 1 }}>
+          <span className="font-inter" style={{ fontSize: 11.5, fontWeight: 500, color: Colors.inkSubtle, marginTop: 1 }}>
             {sub}
           </span>
         )}
@@ -218,7 +217,7 @@ function MacroSwitch({ value, onChange }: { value: MacroKey; onChange: (m: Macro
                 borderRadius: 999,
                 fontSize: 13,
                 fontWeight: 700,
-                color: on ? "#fff" : SUBTLE,
+                color: on ? Colors.white : Colors.inkSubtle,
                 background: on ? MACROS[k].color : "rgba(255,255,255,0.7)",
                 boxShadow: on ? "none" : "inset 0 0 0 1.5px rgba(75,85,99,0.25)",
                 transition: "background-color 150ms ease, color 150ms ease",
@@ -252,19 +251,19 @@ function MacroRow({ k, eaten, target, active }: { k: MacroKey; eaten: number; ta
             boxShadow: active ? `0 0 0 3px ${color}33` : "none",
           }}
         />
-        <span className="flex-1 font-inter" style={{ ...HS.label, color: SUBTLE, marginLeft: 6 }}>
+        <span className="flex-1 font-inter" style={{ ...HS.label, color: Colors.inkSubtle, marginLeft: 6 }}>
           {legend}
         </span>
-        <span className="font-baloo" style={{ fontSize: 14, fontWeight: 700, color: over ? OVER : INK }}>
+        <span className="font-baloo" style={{ fontSize: 14, fontWeight: 700, color: over ? Colors.rose700 : Colors.inkSoft }}>
           {formatInt(eaten)}
-          <span className="font-inter" style={{ fontSize: 12, fontWeight: 500, color: over ? OVER : SUBTLE }}>
+          <span className="font-inter" style={{ fontSize: 12, fontWeight: 500, color: over ? Colors.rose700 : Colors.inkSubtle }}>
             {target != null ? ` / ${formatInt(target)} g` : " g"}
             {over ? " · vượt" : ""}
           </span>
         </span>
       </div>
       <div style={{ height: 6 }} />
-      <Bar ratio={ratio} height={8} color={over ? OVER : color} />
+      <Bar ratio={ratio} height={8} color={over ? Colors.rose700 : color} />
     </div>
   );
 }
@@ -299,7 +298,7 @@ export function HeroCard({ today, onOpen, ringSize = 176 }: { today: Today; onOp
             <span className="font-inter" style={HS.link}>
               Chi tiết
             </span>
-            <Icon name="chevron_right_rounded" size={18} color={VIOLET} />
+            <Icon name="chevron_right_rounded" size={18} color={Colors.secondary} />
           </button>
         </div>
         <div style={{ height: 8 }} />
@@ -314,8 +313,8 @@ export function HeroCard({ today, onOpen, ringSize = 176 }: { today: Today; onOp
               macroTarget={targetOf[macro]}
             />
             {/* Chú thích: nói rõ vòng ngoài / vòng trong đang là gì. */}
-            <p className="text-center font-inter" style={{ ...HS.small, color: SUBTLE, marginTop: 10 }}>
-              Vòng ngoài: calo · Vòng trong: <strong style={{ color: INK }}>{MACROS[macro].label}</strong>
+            <p className="text-center font-inter" style={{ ...HS.small, color: Colors.inkSubtle, marginTop: 10 }}>
+              Vòng ngoài: calo · Vòng trong: <strong style={{ color: Colors.inkSoft }}>{MACROS[macro].label}</strong>
             </p>
             <MacroSwitch value={macro} onChange={setMacro} />
           </div>
@@ -324,7 +323,7 @@ export function HeroCard({ today, onOpen, ringSize = 176 }: { today: Today; onOp
               <MacroRow key={k} k={k} eaten={eatenOf[k]} target={targetOf[k]} active={k === macro} />
             ))}
             {target == null && (
-              <p className="font-inter" style={{ ...HS.small, color: SUBTLE }}>
+              <p className="font-inter" style={{ ...HS.small, color: Colors.inkSubtle }}>
                 Hoàn thiện hồ sơ để có mục tiêu calo
               </p>
             )}

@@ -13,18 +13,19 @@ import { dayHasData, type MonthDaySummary, type NutritionMonthData } from "@/lib
 import { parseApiDate } from "@/lib/format";
 import { qk, queryClient, useNutritionMonth } from "@/lib/query";
 import { NeuDepth, NeuTones, withAlpha } from "@/lib/neu";
-import { clamp, FAINT, FitBox, INK, isoWeekday, MUTED, useHorizontalSwipe, useTween, VIOLET, WIDE_CONTENT_WIDTH, monthKey } from "./statsUtil";
+import { clamp, FitBox, isoWeekday, useHorizontalSwipe, useTween, WIDE_CONTENT_WIDTH, monthKey } from "./statsUtil";
+import { Colors, Alpha } from "@/lib/colors";
 
 // ─── Mức calo của 1 ngày so với mục tiêu ──────────────────────────────────────
 
 type DayLevel = "under" | "onTarget" | "over" | "logged";
 
 const LEVELS: Record<DayLevel, { label: string; color: string }> = {
-  under: { label: "Thiếu", color: "#F59E0B" },
-  onTarget: { label: "Đạt", color: "#10B981" },
+  under: { label: "Thiếu", color: Colors.warning },
+  onTarget: { label: "Đạt", color: Colors.success },
   over: { label: "Vượt", color: "#F43F5E" },
   /** Có ghi nhưng hồ sơ chưa có mục tiêu để so. */
-  logged: { label: "Đã ghi", color: "#A78BFA" },
+  logged: { label: "Đã ghi", color: Colors.violet400 },
 };
 
 /** Đạt = trong khoảng 85%–110% mục tiêu calo. */
@@ -42,15 +43,15 @@ const fmt0 = (v: number) => String(Math.round(v));
 const fmt1 = (v: number) => (v === Math.round(v) ? v.toFixed(0) : v.toFixed(1));
 
 const T = {
-  month: { fontSize: 17, fontWeight: 700, color: INK } as React.CSSProperties,
-  weekday: { fontSize: 11, fontWeight: 600, color: FAINT } as React.CSSProperties,
-  cardTitle: { fontSize: 13, fontWeight: 600, color: "#4B5563" } as React.CSSProperties,
-  statValue: { fontSize: 22, fontWeight: 700, color: INK, lineHeight: 1.1 } as React.CSSProperties,
-  statUnit: { fontSize: 11, fontWeight: 500, color: FAINT } as React.CSSProperties,
-  statLabel: { fontSize: 11.5, fontWeight: 500, color: MUTED } as React.CSSProperties,
-  body: { fontSize: 13, fontWeight: 500, color: MUTED, lineHeight: 1.4 } as React.CSSProperties,
-  bodyStrong: { fontSize: 13, fontWeight: 700, color: INK } as React.CSSProperties,
-  legend: { fontSize: 11.5, fontWeight: 500, color: MUTED } as React.CSSProperties,
+  month: { fontSize: 17, fontWeight: 700, color: Colors.inkSoft } as React.CSSProperties,
+  weekday: { fontSize: 11, fontWeight: 600, color: Colors.hint } as React.CSSProperties,
+  cardTitle: { fontSize: 13, fontWeight: 600, color: Colors.inkSubtle } as React.CSSProperties,
+  statValue: { fontSize: 22, fontWeight: 700, color: Colors.inkSoft, lineHeight: 1.1 } as React.CSSProperties,
+  statUnit: { fontSize: 11, fontWeight: 500, color: Colors.hint } as React.CSSProperties,
+  statLabel: { fontSize: 11.5, fontWeight: 500, color: Colors.ink2 } as React.CSSProperties,
+  body: { fontSize: 13, fontWeight: 500, color: Colors.ink2, lineHeight: 1.4 } as React.CSSProperties,
+  bodyStrong: { fontSize: 13, fontWeight: 700, color: Colors.inkSoft } as React.CSSProperties,
+  legend: { fontSize: 11.5, fontWeight: 500, color: Colors.ink2 } as React.CSSProperties,
 };
 
 export interface MonthOverviewProps {
@@ -150,7 +151,7 @@ function MonthNav({ month, onPrev, onNext }: { month: Date; onPrev?: () => void;
   const arrow = (icon: IconName, onTap: (() => void) | undefined, tip: string) => (
     <span style={{ opacity: onTap ? 1 : 0.35 }}>
       <NeuIconButton tone="dayChip" size={38} label={tip} onClick={onTap}>
-        <Icon name={icon} size={22} color={VIOLET} />
+        <Icon name={icon} size={22} color={Colors.secondary} />
       </NeuIconButton>
     </span>
   );
@@ -287,7 +288,7 @@ function DayCell({
   const target = targetCalories;
   const progress = !hasData ? 0 : target == null || target <= 0 ? 1 : clamp(calories / target, 0.06, 1);
 
-  const numberColor = locked || isFuture ? "#C4C4CF" : isSelected ? "#FFFFFF" : isToday ? VIOLET : INK;
+  const numberColor = locked || isFuture ? Colors.lockedGray : isSelected ? Colors.white : isToday ? Colors.secondary : Colors.inkSoft;
 
   let label = `Ngày ${date.getDate()}`;
   if (locked) label += ", cần gói Pro";
@@ -310,13 +311,13 @@ function DayCell({
           size={size}
           progress={progress}
           color={level ? LEVELS[level].color : null}
-          fill={isSelected ? VIOLET : null}
+          fill={isSelected ? Colors.secondary : null}
           todayOutline={isToday && !isSelected}
         />
       )}
       <span className="relative flex items-center justify-center">
         {locked ? (
-          <Icon name="lock_rounded" size={13} color="#C4C4CF" />
+          <Icon name="lock_rounded" size={13} color={Colors.lockedGray} />
         ) : (
           <span
             className="font-baloo"
@@ -353,7 +354,7 @@ function DayRing({
       {fill ? (
         <circle cx={c} cy={c} r={radius - stroke} fill={fill} />
       ) : todayOutline ? (
-        <circle cx={c} cy={c} r={radius - stroke} fill="rgba(124,58,237,0.122)" />
+        <circle cx={c} cy={c} r={radius - stroke} fill={Alpha.violet122} />
       ) : null}
       {color && progress > 0 && (
         <>
@@ -452,11 +453,11 @@ function MonthSummaryCard({ data }: { data: NutritionMonthData }) {
         Trung bình mỗi ngày đã ghi
       </div>
       <div style={{ height: 10 }} />
-      <MacroBar label="Chất béo" value={avg.fatG} target={targets?.fatG} color="#FBBF24" />
+      <MacroBar label="Chất béo" value={avg.fatG} target={targets?.fatG} color={Colors.amber400} />
       <div style={{ height: 10 }} />
-      <MacroBar label="Tinh bột" value={avg.carbsG} target={targets?.carbsG} color="#34D399" />
+      <MacroBar label="Tinh bột" value={avg.carbsG} target={targets?.carbsG} color={Colors.emerald400} />
       <div style={{ height: 10 }} />
-      <MacroBar label="Protein" value={avg.proteinG} target={targets?.proteinG} color="#A78BFA" />
+      <MacroBar label="Protein" value={avg.proteinG} target={targets?.proteinG} color={Colors.violet400} />
       <div style={{ height: 16 }} />
       <InfoRow icon="local_fire_department_rounded" label="Tổng calo cả tháng" value={`${fmt0(data.totals.calories)} kcal`} />
       {weights.length > 0 && (
@@ -474,7 +475,7 @@ function StatTile({ value, unit, label, valueColor }: { value: string; unit: str
     <div className="min-w-0" style={{ flex: 1 }}>
       <NeuSurface tone={NeuTones.mainWhite} radius={18} depth={NeuDepth.s} flat style={{ padding: "12px 10px 10px 10px" }}>
         <FitBox>
-          <span className="font-baloo" style={{ ...T.statValue, color: valueColor ?? INK, display: "block", whiteSpace: "nowrap" }}>
+          <span className="font-baloo" style={{ ...T.statValue, color: valueColor ?? Colors.inkSoft, display: "block", whiteSpace: "nowrap" }}>
             {value}
           </span>
         </FitBox>
@@ -514,7 +515,7 @@ function MacroBar({ label, value, target, color }: { label: string; value: numbe
 function InfoRow({ icon, label, value }: { icon: IconName; label: string; value: string }) {
   return (
     <div className="flex items-center">
-      <Icon name={icon} size={18} color="#A78BFA" />
+      <Icon name={icon} size={18} color={Colors.violet400} />
       <span style={{ width: 8 }} />
       <span className="flex-1 font-inter" style={T.body}>
         {label}
@@ -541,7 +542,7 @@ function MessageCard({
   return (
     <NeuCard tone={NeuTones.lavenderCard} padding="26px 20px">
       <div className="flex flex-col items-center">
-        <Icon name={icon} size={34} color="#A78BFA" />
+        <Icon name={icon} size={34} color={Colors.violet400} />
         <div style={{ height: 10 }} />
         <p className="whitespace-pre-line text-center font-inter" style={T.body}>
           {message}
@@ -565,7 +566,7 @@ function SummarySkeleton() {
   return (
     <NeuCard tone={NeuTones.lavenderCard} padding="54px 20px">
       <div className="flex justify-center">
-        <Spinner size={26} stroke={3} color="#A78BFA" />
+        <Spinner size={26} stroke={3} color={Colors.violet400} />
       </div>
     </NeuCard>
   );

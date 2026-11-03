@@ -13,6 +13,7 @@ import { prefetchTabData } from "@/lib/query";
 import { useCoach } from "@/stores/coach";
 import { CurvedNavBar } from "./CurvedNavBar";
 import { SideNavBar } from "./SideNavBar";
+import { Colors } from "@/lib/colors";
 
 export const SHELL_CONTENT_MAX_WIDTH = 1200;
 
@@ -59,7 +60,7 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 
   if (isWide) {
     return (
-      <div className="flex min-h-dvh" style={{ background: "#FFFFFF" }}>
+      <div className="flex min-h-dvh" style={{ background: Colors.white }}>
         <SideNavBar currentIndex={current} extended={isDesktop} onTap={onTap} />
         <main className="min-w-0 flex-1">
           <div className="mx-auto w-full" style={{ maxWidth: SHELL_CONTENT_MAX_WIDTH }}>
@@ -84,7 +85,7 @@ export function DesktopFrame({ navIndex = -1, children }: { navIndex?: number; c
   if (width === 0) return <div className="min-h-dvh" />;
   if (!isWide) return <>{children}</>;
   return (
-    <div className="flex min-h-dvh" style={{ background: "#FFFFFF" }}>
+    <div className="flex min-h-dvh" style={{ background: Colors.white }}>
       <SideNavBar
         currentIndex={navIndex}
         extended={isDesktop}

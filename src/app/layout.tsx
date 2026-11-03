@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { baloo2, balooBhai2, fredoka, inter } from "./fonts";
 import { Providers } from "./providers";
 import "./globals.css";
+import { Colors } from "@/lib/colors";
 
 export const metadata: Metadata = {
   title: "Snaf",
@@ -15,7 +16,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#A957D7",
+  themeColor: Colors.brandTop,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -20,15 +20,12 @@ import { APP_VERSION } from "@/lib/appInfo";
 import { qk, queryClient } from "@/lib/query";
 import { AttachmentGrid, useReviewAttachments } from "./ReviewImages";
 import { markPrompted, markReviewed, reviewPromptEmail } from "@/lib/reviewPrompt";
+import { Colors } from "@/lib/colors";
 
-const INK = "#1F2937";
-const MUTED = "#6B7280";
-const STAR_ON = "#F59E0B";
-const STAR_OFF = "#D6D0E2";
 const MAX_COMMENT = 1000;
 
 const RATING_LABEL = ["", "Rất tệ", "Chưa tốt", "Tạm ổn", "Tốt", "Tuyệt vời!"];
-const RATING_COLOR = ["", "#B91C1C", "#C2410C", "#A16207", "#15803D", "#15803D"];
+const RATING_COLOR = ["", Colors.danger, Colors.orange700, Colors.yellow700, Colors.green700, Colors.green700];
 
 const LIKES = ["AI nhận diện chuẩn", "Dễ dùng", "Giao diện đẹp", "AI Coach hữu ích", "Theo dõi tiện"];
 const ISSUES = ["AI nhận diện sai món", "Calo chưa chính xác", "App chậm", "Khó dùng", "Thiếu món Việt", "Giá Pro cao"];
@@ -153,13 +150,13 @@ export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose:
     <div
       className="flex min-h-0 flex-col overflow-hidden"
       style={{
-        background: "linear-gradient(to bottom, #FFF8EC 0%, #FFFFFF 150px)",
+        background: `linear-gradient(to bottom, #FFF8EC 0%, ${Colors.white} 150px)`,
         borderRadius: "28px 28px 0 0",
         maxHeight: "88dvh",
         paddingBottom: "calc(16px + var(--sheet-bottom-inset, env(safe-area-inset-bottom)))",
       }}
     >
-      <style>{".snaf-review::placeholder{color:#A9A3B8;opacity:1}"}</style>
+      <style>{`.snaf-review::placeholder{color:${Colors.lavenderHint};opacity:1}`}</style>
       <div style={{ padding: "12px 20px 0" }}>
         <div className="flex justify-center" style={{ marginBottom: 14 }}>
           <span className="block" style={{ width: 40, height: 4, borderRadius: 2, background: "#E7DCC8" }} />
@@ -170,16 +167,16 @@ export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose:
             style={{
               width: 40,
               height: 40,
-              background: done ? "linear-gradient(to bottom right, #34D399, #059669)" : "linear-gradient(to bottom right, #FBBF24, #F97316)",
+              background: done ? `linear-gradient(to bottom right, ${Colors.emerald400}, ${Colors.emerald600})` : `linear-gradient(to bottom right, ${Colors.amber400}, ${Colors.orange500})`,
             }}
           >
-            <Icon name={done ? "check_rounded" : "rate_review_rounded"} size={21} color="#fff" />
+            <Icon name={done ? "check_rounded" : "rate_review_rounded"} size={21} color={Colors.white} />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="font-baloo" style={{ fontSize: 19, fontWeight: 700, color: INK, lineHeight: 1.25 }}>
+            <h2 className="font-baloo" style={{ fontSize: 19, fontWeight: 700, color: Colors.inkSoft, lineHeight: 1.25 }}>
               {title}
             </h2>
-            <p className="font-inter" style={{ fontSize: 12, color: MUTED }}>
+            <p className="font-inter" style={{ fontSize: 12, color: Colors.ink2 }}>
               {subtitle}
             </p>
           </div>
@@ -202,7 +199,7 @@ export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose:
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2, ease: "easeOut" }}
                 >
-                  <p className="font-inter text-[14px] font-bold" style={{ color: INK, marginTop: 6 }}>
+                  <p className="font-inter text-[14px] font-bold" style={{ color: Colors.inkSoft, marginTop: 6 }}>
                     {positive ? "Bạn thích điều gì nhất?" : "Điều gì chưa ổn?"}
                   </p>
                   <div className="flex flex-wrap" style={{ gap: 8, marginTop: 10 }} role="group" aria-label="Chọn nhanh">
@@ -212,9 +209,9 @@ export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose:
                         <NeuChip key={t} selected={on} padding="7px 12px" onClick={() => toggleTag(t)} label={t}>
                           <span
                             className="inline-flex items-center font-inter text-[12.5px] font-semibold"
-                            style={{ gap: 4, color: on ? "#3B1F73" : "#4B4560" }}
+                            style={{ gap: 4, color: on ? Colors.violetDeeper : Colors.plumText }}
                           >
-                            <Icon name={on ? "check_rounded" : "add_rounded"} size={14} color={on ? "#5826A8" : "#8B7FA8"} />
+                            <Icon name={on ? "check_rounded" : "add_rounded"} size={14} color={on ? Colors.violetInk : Colors.lavenderMuted} />
                             {t}
                           </span>
                         </NeuChip>
@@ -225,9 +222,9 @@ export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose:
                   <label
                     htmlFor="snaf-review"
                     className="block font-inter text-[13px] font-semibold"
-                    style={{ color: MUTED, marginTop: 16 }}
+                    style={{ color: Colors.ink2, marginTop: 16 }}
                   >
-                    Góp ý thêm <span style={{ fontWeight: 500, color: "#9A93AB" }}>(không bắt buộc)</span>
+                    Góp ý thêm <span style={{ fontWeight: 500, color: Colors.plumFaint }}>(không bắt buộc)</span>
                   </label>
                   <div className="relative" style={{ marginTop: 8 }}>
                     <NeuInsetShell main height={112} radius={18} padding="12px 14px 26px">
@@ -246,12 +243,12 @@ export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose:
                             : "Kể bọn mình nghe chuyện gì đã xảy ra để sửa nhanh nhất…"
                         }
                         className="snaf-review block h-full w-full resize-none bg-transparent font-inter text-[14px] outline-none"
-                        style={{ lineHeight: 1.4, color: INK, caretColor: "#7B5EA7" }}
+                        style={{ lineHeight: 1.4, color: Colors.inkSoft, caretColor: Colors.violetMid }}
                       />
                     </NeuInsetShell>
                     <span
                       className="pointer-events-none absolute font-inter text-[11px]"
-                      style={{ right: 14, bottom: 9, color: comment.length >= commentMax ? "#B91C1C" : "#9A93AB" }}
+                      style={{ right: 14, bottom: 9, color: comment.length >= commentMax ? Colors.danger : Colors.plumFaint }}
                     >
                       {comment.length}/{commentMax}
                     </span>
@@ -289,12 +286,12 @@ export function ReviewSheet({ mode, onClose }: { mode: ReviewSheetMode; onClose:
             </span>
           </NeuButton>
           {attach.failed > 0 && !attach.uploading && (
-            <p role="alert" className="text-center font-inter text-[12px]" style={{ color: "#B91C1C", marginTop: 8 }}>
+            <p role="alert" className="text-center font-inter text-[12px]" style={{ color: Colors.danger, marginTop: 8 }}>
               {attach.failed} ảnh chưa tải lên được — bấm “Thử lại” trên ảnh hoặc xoá đi, ảnh lỗi sẽ không được gửi.
             </p>
           )}
           {mode === "prompt" && !editing && (
-            <TextButton className="mt-1 w-full" color={MUTED} onClick={onClose}>
+            <TextButton className="mt-1 w-full" color={Colors.ink2} onClick={onClose}>
               Để sau
             </TextButton>
           )}
@@ -350,7 +347,7 @@ function StarPicker({ value, onChange, loading }: { value: number; onChange: (v:
                 transition={{ type: "spring", stiffness: 500, damping: 18, delay: on ? (v - 1) * 0.03 : 0 }}
                 style={{ filter: on ? "drop-shadow(0 3px 6px rgba(245,158,11,0.35))" : "none" }}
               >
-                <Icon name={on ? "star_rounded" : "star_outline_rounded"} size={44} color={on ? STAR_ON : STAR_OFF} />
+                <Icon name={on ? "star_rounded" : "star_outline_rounded"} size={44} color={on ? Colors.warning : Colors.starOff} />
               </motion.span>
             </motion.button>
           );
@@ -359,7 +356,7 @@ function StarPicker({ value, onChange, loading }: { value: number; onChange: (v:
       <p
         aria-live="polite"
         className="font-baloo"
-        style={{ height: 24, marginTop: 4, fontSize: 16, fontWeight: 700, color: value ? RATING_COLOR[value] : "#9A93AB" }}
+        style={{ height: 24, marginTop: 4, fontSize: 16, fontWeight: 700, color: value ? RATING_COLOR[value] : Colors.plumFaint }}
       >
         {value ? RATING_LABEL[value] : "Chạm vào sao để chấm điểm"}
       </p>
@@ -379,11 +376,11 @@ function Thanks({ rating, onClose }: { rating: number; onClose: () => void }) {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 420, damping: 16, delay: v * 0.05 }}
           >
-            <Icon name={v <= rating ? "star_rounded" : "star_outline_rounded"} size={30} color={v <= rating ? STAR_ON : STAR_OFF} />
+            <Icon name={v <= rating ? "star_rounded" : "star_outline_rounded"} size={30} color={v <= rating ? Colors.warning : Colors.starOff} />
           </motion.span>
         ))}
       </div>
-      <p className="font-inter text-[14px] leading-[1.5]" style={{ color: MUTED, marginTop: 14, maxWidth: 300 }}>
+      <p className="font-inter text-[14px] leading-[1.5]" style={{ color: Colors.ink2, marginTop: 14, maxWidth: 300 }}>
         {rating >= 4
           ? "Đánh giá của bạn tiếp thêm động lực cho đội Snaf. Chúc bạn ăn ngon, sống khoẻ!"
           : "Bọn mình sẽ đọc kỹ góp ý của bạn để cải thiện Snaf. Bạn có thể sửa đánh giá trong Hồ sơ bất cứ lúc nào."}

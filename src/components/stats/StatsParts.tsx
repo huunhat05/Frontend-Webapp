@@ -13,7 +13,8 @@ import { MealScoreBadge, showMealScoreSheet } from "@/components/nutrition/MealS
 import type { MealEntry, MealItem, MealType, Macros, NutritionTargets } from "@/lib/api/models";
 import { NeuDepth, NeuRadius, NeuTones } from "@/lib/neu";
 import { addDays } from "@/lib/format";
-import { clamp, FAINT, FitBox, fmtNum, fmtThousands, INK, isoWeekday, MUTED, TRACK, useHorizontalSwipe, useTween } from "./statsUtil";
+import { clamp, FitBox, fmtNum, fmtThousands, isoWeekday, useHorizontalSwipe, useTween } from "./statsUtil";
+import { Colors, Alpha } from "@/lib/colors";
 
 const VIOLET_ON = NeuTones.violet.onColor;
 
@@ -30,13 +31,13 @@ const HEADER_WEEKDAY: Record<number, string> = {
 const CHIP_WEEKDAY: Record<number, string> = { 1: "TH 2", 2: "TH 3", 3: "TH 4", 4: "TH 5", 5: "TH 6", 6: "TH 7", 7: "CN" };
 
 const MEAL_GRADIENT: Record<MealType, string> = {
-  BREAKFAST: "linear-gradient(135deg, #67E8F9, #38BDF8)",
-  LUNCH: "linear-gradient(135deg, #FDE68A, #FBBF24)",
+  BREAKFAST: `linear-gradient(135deg, ${Colors.cyan300}, ${Colors.sky400})`,
+  LUNCH: `linear-gradient(135deg, ${Colors.amber200}, ${Colors.amber400})`,
   DINNER: "linear-gradient(135deg, #FDA4AF, #F472B6)",
-  SNACK: "linear-gradient(135deg, #6EE7B7, #34D399)",
+  SNACK: `linear-gradient(135deg, ${Colors.emerald300}, ${Colors.emerald400})`,
 };
 
-const SECTION_TITLE: React.CSSProperties = { fontSize: 17, fontWeight: 700, color: INK, lineHeight: 1.2 };
+const SECTION_TITLE: React.CSSProperties = { fontSize: 17, fontWeight: 700, color: Colors.inkSoft, lineHeight: 1.2 };
 const BUTTON_TEXT: React.CSSProperties = { fontSize: 16, fontWeight: 700 };
 
 export { SECTION_TITLE };
@@ -49,9 +50,9 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry: () =
   return (
     <div className="flex min-h-[60dvh] items-center justify-center" style={{ padding: 24 }}>
       <div className="flex flex-col items-center">
-        <Icon name="cloud_off_rounded" size={40} color={FAINT} />
+        <Icon name="cloud_off_rounded" size={40} color={Colors.hint} />
         <div style={{ height: 12 }} />
-        <p className="text-center font-inter" style={{ fontSize: 14, color: MUTED }}>
+        <p className="text-center font-inter" style={{ fontSize: 14, color: Colors.ink2 }}>
           {message}
         </p>
         <div style={{ height: 16 }} />
@@ -92,8 +93,8 @@ export function HeaderRow({
         className="min-w-0 truncate font-baloo"
         style={
           large
-            ? { fontSize: 28, fontWeight: 700, color: INK, lineHeight: 1.15 }
-            : { fontSize: 19, fontWeight: 700, color: INK, lineHeight: 1.4 }
+            ? { fontSize: 28, fontWeight: 700, color: Colors.inkSoft, lineHeight: 1.15 }
+            : { fontSize: 19, fontWeight: 700, color: Colors.inkSoft, lineHeight: 1.4 }
         }
       >
         {title ?? `${weekdayLabel}, ${dateLabel}`}
@@ -111,7 +112,7 @@ export function HeaderRow({
           thumbTone={NeuTones.violet}
           label="Chế độ xem"
           selectedStyle={{ fontFamily: "var(--font-baloo)", fontSize: 13, fontWeight: 700, color: VIOLET_ON }}
-          unselectedStyle={{ fontFamily: "var(--font-baloo)", fontSize: 13, fontWeight: 600, color: FAINT }}
+          unselectedStyle={{ fontFamily: "var(--font-baloo)", fontSize: 13, fontWeight: 600, color: Colors.hint }}
         />
       </div>
     </div>
@@ -254,7 +255,7 @@ function DayChip({
     return (
       <NeuChip onClick={onTap} selected={false} width={40} height={58} radius={NeuRadius.tag} padding="0" label={`${abbr} ${dayNum}, cần gói Pro`}>
         <span className="flex flex-col items-center justify-center">
-          <span className="font-inter" style={{ fontSize: 10, fontWeight: 600, color: "#B8B0C8" }}>
+          <span className="font-inter" style={{ fontSize: 10, fontWeight: 600, color: Colors.lavenderIcon }}>
             {abbr}
           </span>
           <span style={{ height: 4 }} />
@@ -276,13 +277,13 @@ function DayChip({
       label={`${abbr} ${dayNum}${isToday ? ", hôm nay" : ""}`}
     >
       <span className="flex flex-col items-center justify-center">
-        <span className="font-inter" style={{ fontSize: 10, fontWeight: 600, color: isSelected ? VIOLET_ON : MUTED }}>
+        <span className="font-inter" style={{ fontSize: 10, fontWeight: 600, color: isSelected ? VIOLET_ON : Colors.ink2 }}>
           {abbr}
         </span>
         <span style={{ height: 4 }} />
         <span
           className="font-inter"
-          style={{ fontSize: 16, fontWeight: 700, color: isSelected ? VIOLET_ON : isToday ? "#7C3AED" : INK }}
+          style={{ fontSize: 16, fontWeight: 700, color: isSelected ? VIOLET_ON : isToday ? Colors.secondary : Colors.inkSoft }}
         >
           {dayNum}
         </span>
@@ -315,9 +316,9 @@ export function DailySummaryCard({
   const ring = <CalorieRing eaten={summary.calories} target={target} />;
   const macros = (
     <div className="flex flex-col" style={{ gap: 12 }}>
-      <MacroBar label="Đạm" value={summary.proteinG} target={targets?.proteinG} color="#8B5CF6" />
-      <MacroBar label="Tinh bột" value={summary.carbsG} target={targets?.carbsG} color="#22C55E" />
-      <MacroBar label="Chất béo" value={summary.fatG} target={targets?.fatG} color="#F59E0B" />
+      <MacroBar label="Đạm" value={summary.proteinG} target={targets?.proteinG} color={Colors.violet500} />
+      <MacroBar label="Tinh bột" value={summary.carbsG} target={targets?.carbsG} color={Colors.green500} />
+      <MacroBar label="Chất béo" value={summary.fatG} target={targets?.fatG} color={Colors.warning} />
     </div>
   );
   // Cột thanh macro cạnh vòng tròn cần ~135px để "Tinh bột" + "160/348g" không bị
@@ -328,11 +329,11 @@ export function DailySummaryCard({
     <NeuCard raised tone={NeuTones.lavenderCard} padding={18}>
       {/* Flutter: Wrap(spaceBetween) trong Column căn trái co theo nội dung → 2 chữ đứng sát nhau. */}
       <div className="flex flex-wrap items-center" style={{ columnGap: 12, rowGap: 2 }}>
-        <span className="font-inter" style={{ fontSize: 13, fontWeight: 600, color: "#4B5563" }}>
+        <span className="font-inter" style={{ fontSize: 13, fontWeight: 600, color: Colors.inkSubtle }}>
           Dinh dưỡng trong ngày
         </span>
         {target != null && (
-          <span className="font-inter" style={{ fontSize: 12, fontWeight: 500, color: MUTED }}>
+          <span className="font-inter" style={{ fontSize: 12, fontWeight: 500, color: Colors.ink2 }}>
             Đã ăn {fmtThousands(summary.calories)} / {fmtThousands(target)} kcal
           </span>
         )}
@@ -353,7 +354,7 @@ export function DailySummaryCard({
         )}
       </div>
       <div style={{ height: 16 }} />
-      <div style={{ height: 1, background: "#E2D9F0" }} />
+      <div style={{ height: 1, background: Colors.lavenderTrack }} />
       <div style={{ height: 12 }} />
       <WeightRow value={weightText} onChange={onWeightChange} saving={savingWeight} onSubmitted={onWeightSubmitted} />
     </NeuCard>
@@ -370,7 +371,7 @@ function CalorieRing({ eaten, target }: { eaten: number; target: number | null }
   const ratio = hasTarget ? eaten / target : 0;
   const over = ratio > 1.1;
   const onTarget = ratio >= 0.85 && !over;
-  const colors = over ? ["#FB7185", "#E11D48"] : onTarget ? ["#34D399", "#16A34A"] : ["#A78BFA", "#7C3AED"];
+  const colors = over ? [Colors.rose400, "#E11D48"] : onTarget ? [Colors.emerald400, Colors.green600] : [Colors.violet400, Colors.secondary];
 
   let caption: string;
   let number: number;
@@ -418,23 +419,23 @@ function CalorieRing({ eaten, target }: { eaten: number; target: number | null }
             <stop offset="1" stopColor={colors[1]} />
           </linearGradient>
         </defs>
-        <circle cx={c} cy={c} r={r} fill="none" stroke={TRACK} strokeWidth={stroke} />
+        <circle cx={c} cy={c} r={r} fill="none" stroke={Colors.lavenderTrack} strokeWidth={stroke} />
         {arc && <path d={arc} fill="none" stroke={`url(#${gid})`} strokeWidth={stroke} strokeLinecap="round" />}
       </svg>
       {/* Chữ nằm gọn trong lòng vòng (padding 22). */}
       <div className="absolute" style={{ inset: 22 }}>
         <FitBox align="center" fitHeight className="h-full w-full">
           <div className="flex flex-col items-center" aria-hidden>
-            <span className="font-inter" style={{ fontSize: 11, fontWeight: 600, color: MUTED, lineHeight: 1.3 }}>
+            <span className="font-inter" style={{ fontSize: 11, fontWeight: 600, color: Colors.ink2, lineHeight: 1.3 }}>
               {caption}
             </span>
             <span
               className="font-inter"
-              style={{ fontSize: 26, lineHeight: 1.15, fontWeight: 800, color: over ? "#BE123C" : INK }}
+              style={{ fontSize: 26, lineHeight: 1.15, fontWeight: 800, color: over ? Colors.rose700 : Colors.inkSoft }}
             >
               {fmtThousands(number)}
             </span>
-            <span className="font-inter" style={{ fontSize: 11, color: MUTED, lineHeight: 1.3 }}>
+            <span className="font-inter" style={{ fontSize: 11, color: Colors.ink2, lineHeight: 1.3 }}>
               kcal
             </span>
           </div>
@@ -450,18 +451,18 @@ function MacroBar({ label, value, target, color }: { label: string; value: numbe
   return (
     <div>
       <div className="flex items-center">
-        <span className="min-w-0 flex-1 truncate font-inter" style={{ fontSize: 12, fontWeight: 500, color: "#4B5563" }}>
+        <span className="min-w-0 flex-1 truncate font-inter" style={{ fontSize: 12, fontWeight: 500, color: Colors.inkSubtle }}>
           {label}
         </span>
         <span style={{ width: 6 }} />
-        <span className="font-inter" style={{ fontSize: 12, fontWeight: 700, color: INK }}>
+        <span className="font-inter" style={{ fontSize: 12, fontWeight: 700, color: Colors.inkSoft }}>
           {hasTarget ? `${value.toFixed(0)}/${target.toFixed(0)}g` : `${value.toFixed(0)}g`}
         </span>
       </div>
       <div style={{ height: 5 }} />
       <div
         className="overflow-hidden"
-        style={{ height: 7, borderRadius: 4, background: TRACK }}
+        style={{ height: 7, borderRadius: 4, background: Colors.lavenderTrack }}
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
@@ -488,12 +489,12 @@ function WeightRow({
 }) {
   return (
     <div className="flex items-center">
-      <Icon name="monitor_weight_outlined" size={18} color={MUTED} />
+      <Icon name="monitor_weight_outlined" size={18} color={Colors.ink2} />
       <span style={{ width: 8 }} />
-      <span className="flex-1 font-inter" style={{ fontSize: 13, fontWeight: 500, color: "#4B5563" }}>
+      <span className="flex-1 font-inter" style={{ fontSize: 13, fontWeight: 500, color: Colors.inkSubtle }}>
         Cân nặng
       </span>
-      <style>{`.weight-field .neu-input::placeholder{color:#B8BEC8;font-size:12px}`}</style>
+      <style>{`.weight-field .neu-input::placeholder{color:${Colors.placeholder};font-size:12px}`}</style>
       <div className="weight-field" style={{ width: 96 }}>
         <NeuTextField
           hint="Nhập"
@@ -512,12 +513,12 @@ function WeightRow({
           inputMode="decimal"
           enterKeyHint="done"
           autoComplete="off"
-          style={{ textAlign: "center", fontSize: 14, fontWeight: 700, color: INK }}
-          suffixIcon={saving ? <Spinner size={12} stroke={1.6} color="#A78BFA" /> : undefined}
+          style={{ textAlign: "center", fontSize: 14, fontWeight: 700, color: Colors.inkSoft }}
+          suffixIcon={saving ? <Spinner size={12} stroke={1.6} color={Colors.violet400} /> : undefined}
         />
       </div>
       <span style={{ width: 8 }} />
-      <span className="font-inter" style={{ fontSize: 13, color: MUTED }}>
+      <span className="font-inter" style={{ fontSize: 13, color: Colors.ink2 }}>
         kg
       </span>
     </div>
@@ -532,7 +533,7 @@ export function SuggestionCard({ onOpen }: { onOpen: () => void }) {
     <NeuCard padding={18}>
       <div className="flex items-start">
         <span style={{ marginTop: 2 }}>
-          <Icon name="auto_awesome_rounded" size={20} color="#7C3AED" />
+          <Icon name="auto_awesome_rounded" size={20} color={Colors.secondary} />
         </span>
         <span style={{ width: 10 }} />
         <div className="min-w-0 flex-1">
@@ -540,7 +541,7 @@ export function SuggestionCard({ onOpen }: { onOpen: () => void }) {
             Chưa biết ăn gì tiếp?
           </div>
           <div style={{ height: 2 }} />
-          <p className="font-inter" style={{ fontSize: 13, color: MUTED, lineHeight: 1.45 }}>
+          <p className="font-inter" style={{ fontSize: 13, color: Colors.ink2, lineHeight: 1.45 }}>
             Snaf gợi ý món bù đúng phần calo và chất còn thiếu của ngày này.
           </p>
         </div>
@@ -605,7 +606,7 @@ function MealCard({ meal, onAddItem, onEditItem }: { meal: MealEntry } & MealAct
     <span className="block shrink-0 rounded-full" style={{ width: 10, height: 10, background: MEAL_GRADIENT[meal.type] }} aria-hidden />
   );
   const name = (
-    <span className="min-w-0 flex-1 truncate font-inter" style={{ fontSize: 14, fontWeight: 700, color: INK }}>
+    <span className="min-w-0 flex-1 truncate font-inter" style={{ fontSize: 14, fontWeight: 700, color: Colors.inkSoft }}>
       {meal.name}
     </span>
   );
@@ -645,17 +646,17 @@ function MealCard({ meal, onAddItem, onEditItem }: { meal: MealEntry } & MealAct
         {meal.imageUrl && <MealPhoto url={meal.imageUrl} />}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-end" style={{ columnGap: 8 }}>
-            <span className="font-inter" style={{ fontSize: 18, fontWeight: 800, color: INK }}>
+            <span className="font-inter" style={{ fontSize: 18, fontWeight: 800, color: Colors.inkSoft }}>
               {fmtThousands(meal.calories)} kcal
             </span>
             {meal.time != null && (
-              <span className="font-inter" style={{ fontSize: 12, color: FAINT, paddingBottom: 2 }}>
+              <span className="font-inter" style={{ fontSize: 12, color: Colors.hint, paddingBottom: 2 }}>
                 lúc {fmtTime(meal.time)}
               </span>
             )}
           </div>
           <div style={{ height: 2 }} />
-          <div className="font-inter" style={{ fontSize: 12, color: MUTED }}>
+          <div className="font-inter" style={{ fontSize: 12, color: Colors.ink2 }}>
             Đạm {fmtNum(meal.proteinG)}g · Bột {fmtNum(meal.carbsG)}g · Béo {fmtNum(meal.fatG)}g
           </div>
         </div>
@@ -688,7 +689,7 @@ function MealPhoto({ url }: { url: string }) {
       onClick={() => openPhotoFullScreen(url)}
       aria-label="Xem ảnh bữa ăn"
       className="neu-btn shrink-0"
-      style={{ width: 64, height: 64, marginRight: 12, borderRadius: 14, overflow: "hidden", background: "#F3F4F6", cursor: "pointer" }}
+      style={{ width: 64, height: 64, marginRight: 12, borderRadius: 14, overflow: "hidden", background: Colors.divider, cursor: "pointer" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -709,7 +710,7 @@ function MealPhoto({ url }: { url: string }) {
 function openPhotoFullScreen(url: string) {
   void showDialog<void>(
     (close) => <FullScreenPhoto url={url} onClose={() => close()} />,
-    { barrierColor: "rgba(0,0,0,0.87)", maxWidth: 4000 },
+    { barrierColor: Alpha.black87, maxWidth: 4000 },
   );
 }
 
@@ -758,7 +759,7 @@ function MealItemRow({ item, onTap }: { item: MealItem; onTap: () => void }) {
             style={{
               fontSize: 13.5,
               fontWeight: 500,
-              color: "#374151",
+              color: Colors.gray700,
               display: "-webkit-box",
               WebkitLineClamp: 2,
               WebkitBoxOrient: "vertical",
@@ -768,17 +769,17 @@ function MealItemRow({ item, onTap }: { item: MealItem; onTap: () => void }) {
             {item.name}
           </span>
           {qtyLabel != null && (
-            <span className="block font-inter" style={{ fontSize: 11.5, color: FAINT }}>
+            <span className="block font-inter" style={{ fontSize: 11.5, color: Colors.hint }}>
               {qtyLabel}
             </span>
           )}
         </span>
         <span style={{ width: 10 }} />
-        <span className="font-inter" style={{ fontSize: 12.5, fontWeight: 600, color: MUTED }}>
+        <span className="font-inter" style={{ fontSize: 12.5, fontWeight: 600, color: Colors.ink2 }}>
           {item.calories.toFixed(0)} kcal
         </span>
         <span style={{ width: 2 }} />
-        <Icon name="chevron_right_rounded" size={16} color="#B8BEC8" />
+        <Icon name="chevron_right_rounded" size={16} color={Colors.placeholder} />
       </span>
     </button>
   );
@@ -808,9 +809,9 @@ function AddItemButton({ onTap, label }: { onTap: () => void; label: string }) {
         className="flex items-center"
         style={{ padding: "7px 12px", transition: "box-shadow 120ms ease" }}
       >
-        <Icon name="add_rounded" size={15} color="#5826A8" />
+        <Icon name="add_rounded" size={15} color={Colors.violetInk} />
         <span style={{ width: 4 }} />
-        <span className="font-inter" style={{ fontSize: 12, fontWeight: 700, color: "#5826A8" }}>
+        <span className="font-inter" style={{ fontSize: 12, fontWeight: 700, color: Colors.violetInk }}>
           Thêm món
         </span>
       </NeuSurface>

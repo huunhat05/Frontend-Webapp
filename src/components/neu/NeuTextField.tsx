@@ -5,6 +5,7 @@ import { lerpColor, NeuColors, NeuTones, shadowPair } from "@/lib/neu";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { NeuSurface } from "./NeuSurface";
 import { ErrorShake, NeuFieldError } from "./NeuFieldError";
+import { Colors } from "@/lib/colors";
 
 export interface NeuInsetShellProps {
   children: React.ReactNode;
@@ -36,7 +37,7 @@ export function NeuInsetShell({
   const darkShadow = hasError ? lerpColor(hslToHex(shadowPair(base).dark), NeuColors.errorRing, 0.55) : undefined;
   return (
     <NeuSurface
-      tone={{ base, onColor: "#111827" }}
+      tone={{ base, onColor: Colors.ink }}
       radius={radius ?? (height ?? 52) / 2}
       depth={focused ? 6 : 4.5}
       inset
@@ -53,7 +54,7 @@ export function NeuInsetShell({
 // shadowPair trả hsl(); lerpColor cần hex → đổi nhanh qua canvas-free công thức.
 function hslToHex(hsl: string): string {
   const m = hsl.match(/hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%/);
-  if (!m) return "#000000";
+  if (!m) return Colors.black;
   const h = Number(m[1]),
     s = Number(m[2]) / 100,
     l = Number(m[3]) / 100;

@@ -16,10 +16,10 @@ import { formatApiDate, formatInt } from "@/lib/format";
 import { useMealSave } from "@/lib/mealSave";
 import { NeuDepth } from "@/lib/neu";
 import { invalidateNutrition, qk, queryClient, useFrequentFoods } from "@/lib/query";
-import { FOCUS, HS, INK, VIOLET } from "@/components/home/HomeParts";
-import { SUBTLE } from "@/components/home/HomeHero";
+import { FOCUS, HS } from "@/components/home/HomeParts";
 import { Skel } from "@/components/home/HomeSkeleton";
 import { nextMeal } from "@/components/home/homeLogic";
+import { Colors, Alpha } from "@/lib/colors";
 
 type Today = HomeSummary["today"];
 
@@ -57,8 +57,8 @@ function MealPicker({ value, onChange }: { value: MealType; onChange: (t: MealTy
               borderRadius: 14,
               fontSize: 14,
               fontWeight: on ? 700 : 600,
-              color: on ? "#fff" : SUBTLE,
-              background: on ? VIOLET : "#fff",
+              color: on ? Colors.white : Colors.inkSubtle,
+              background: on ? Colors.secondary : Colors.white,
               boxShadow: on ? "0 2px 6px rgba(124,58,237,0.25)" : "inset 0 0 0 1.5px #E5E1EE",
               cursor: "pointer",
               touchAction: "manipulation",
@@ -86,26 +86,26 @@ function FoodTile({ food, pending, disabled, onAdd, mealLabel }: { food: Frequen
         padding: "10px 8px 10px 12px",
         gap: 8,
         borderRadius: 18,
-        boxShadow: "0 1px 2px rgba(31,41,55,0.06), 0 4px 12px rgba(124,58,237,0.06), inset 0 0 0 1px #EEEAF5",
+        boxShadow: `0 1px 2px rgba(31,41,55,0.06), 0 4px 12px ${Alpha.violet06}, inset 0 0 0 1px ${Colors.lavenderRing}`,
         cursor: disabled ? "default" : "pointer",
         opacity: disabled && !pending ? 0.6 : 1,
         touchAction: "manipulation",
       }}
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-inter" style={{ fontSize: 14.5, fontWeight: 600, color: INK, lineHeight: 1.3 }}>
+        <span className="block truncate font-inter" style={{ fontSize: 14.5, fontWeight: 600, color: Colors.inkSoft, lineHeight: 1.3 }}>
           {food.name}
         </span>
-        <span className="block truncate font-inter" style={{ fontSize: 12.5, color: SUBTLE, lineHeight: 1.4, marginTop: 2 }}>
+        <span className="block truncate font-inter" style={{ fontSize: 12.5, color: Colors.inkSubtle, lineHeight: 1.4, marginTop: 2 }}>
           {portionText(food)}
         </span>
       </span>
       <span
         aria-hidden
         className="flex shrink-0 items-center justify-center"
-        style={{ width: 36, height: 36, borderRadius: 12, background: "rgba(124,58,237,0.1)" }}
+        style={{ width: 36, height: 36, borderRadius: 12, background: Alpha.violet10 }}
       >
-        {pending ? <Spinner size={18} color={VIOLET} /> : <Icon name="add_rounded" size={22} color={VIOLET} />}
+        {pending ? <Spinner size={18} color={Colors.secondary} /> : <Icon name="add_rounded" size={22} color={Colors.secondary} />}
       </span>
     </button>
   );
@@ -147,14 +147,14 @@ export function QuickAddCard({ today, date }: { today: Today; date: Date }) {
   return (
     <NeuCard radius={28} depth={NeuDepth.m} padding="20px" role="region" aria-label="Ghi nhanh món quen">
       <div className="flex items-center">
-        <span aria-hidden className="flex shrink-0 items-center justify-center" style={{ width: 32, height: 32, borderRadius: 999, background: "rgba(124,58,237,0.1)" }}>
-          <Icon name="bolt_rounded" size={20} color={VIOLET} />
+        <span aria-hidden className="flex shrink-0 items-center justify-center" style={{ width: 32, height: 32, borderRadius: 999, background: Alpha.violet10 }}>
+          <Icon name="bolt_rounded" size={20} color={Colors.secondary} />
         </span>
         <h2 className="flex-1 font-baloo" style={{ ...HS.cardTitle, marginLeft: 10 }}>
           Ghi nhanh món quen
         </h2>
       </div>
-      <p className="font-inter" style={{ ...HS.small, color: SUBTLE, marginTop: 4 }}>
+      <p className="font-inter" style={{ ...HS.small, color: Colors.inkSubtle, marginTop: 4 }}>
         Chạm 1 lần để thêm, không tốn lượt chụp AI.
       </p>
 
@@ -179,7 +179,7 @@ export function QuickAddCard({ today, date }: { today: Today; date: Date }) {
       </div>
 
       {!frequent.isPending && foods.length === 0 && (
-        <p className="font-inter" style={{ ...HS.body, color: SUBTLE, marginTop: 4 }}>
+        <p className="font-inter" style={{ ...HS.body, color: Colors.inkSubtle, marginTop: 4 }}>
           Món bạn ghi từ 2 lần trở lên sẽ hiện ở đây để thêm nhanh.
         </p>
       )}

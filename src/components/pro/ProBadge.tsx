@@ -1,12 +1,13 @@
 import { Icon, type IconName } from "@/components/icons/Icon";
+import { Colors, Alpha } from "@/lib/colors";
 
 /** Màu nhấn riêng của Pro (port ProColors) — chỉ dùng cho điểm nhấn nhỏ. */
 export const ProColors = {
-  violet: "#7C3AED",
-  amber: "#F59E0B",
-  ink: "#2B2440",
-  muted: "#6B6480",
-  gradient: "linear-gradient(135deg, #8B5CF6 0%, #EC4899 55%, #F59E0B 100%)",
+  violet: Colors.secondary,
+  amber: Colors.warning,
+  ink: Colors.plumInk,
+  muted: Colors.plumMuted,
+  gradient: `linear-gradient(135deg, ${Colors.violet500} 0%, ${Colors.pink500} 55%, ${Colors.warning} 100%)`,
   softBg: "#F6F0FF",
 };
 
@@ -19,12 +20,12 @@ export function ProBadge({ fontSize = 11, label = "PRO" }: { fontSize?: number; 
         padding: `${fontSize * 0.22}px ${fontSize * 0.7}px`,
         background: ProColors.gradient,
         borderRadius: fontSize,
-        boxShadow: "0 3px 8px rgba(168,85,247,0.2)",
+        boxShadow: `0 3px 8px ${Alpha.purple20}`,
         gap: fontSize * 0.3,
       }}
     >
-      <Icon name="auto_awesome_rounded" size={fontSize + 1} color="#fff" />
-      <span className="font-baloo" style={{ fontSize, fontWeight: 800, color: "#fff", lineHeight: 1.2, letterSpacing: 0.6 }}>
+      <Icon name="auto_awesome_rounded" size={fontSize + 1} color={Colors.white} />
+      <span className="font-baloo" style={{ fontSize, fontWeight: 800, color: Colors.white, lineHeight: 1.2, letterSpacing: 0.6 }}>
         {label}
       </span>
     </span>
@@ -44,7 +45,7 @@ export function ProIconTile({ icon = "auto_awesome_rounded", size = 64 }: { icon
         boxShadow: "0 8px 20px rgba(168,85,247,0.25)",
       }}
     >
-      <Icon name={icon} size={size * 0.48} color="#fff" />
+      <Icon name={icon} size={size * 0.48} color={Colors.white} />
     </span>
   );
 }

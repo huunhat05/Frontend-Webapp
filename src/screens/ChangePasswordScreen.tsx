@@ -11,15 +11,16 @@ import { NeuButton, NeuTextField } from "@/components/neu";
 import { PlainPage } from "@/components/profile/PlainPage";
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/stores/auth";
+import { Colors } from "@/lib/colors";
 
 // Ít nhất 1 chữ thường, 1 chữ hoa, 1 chữ số (giống màn đặt lại mật khẩu).
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/;
 
-const inputStyle: React.CSSProperties = { fontSize: 14, color: "#1F2937" };
+const inputStyle: React.CSSProperties = { fontSize: 14, color: Colors.inkSoft };
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mb-2 font-inter text-[13px] font-semibold" style={{ color: "#374151" }}>
+    <div className="mb-2 font-inter text-[13px] font-semibold" style={{ color: Colors.gray700 }}>
       {children}
     </div>
   );
@@ -35,7 +36,7 @@ function EyeButton({ visible, onToggle }: { visible: boolean; onToggle: () => vo
       className="flex h-12 w-12 items-center justify-center rounded-full transition-colors hover:bg-black/[0.05]"
       style={{ cursor: "pointer" }}
     >
-      <Icon name={visible ? "visibility_off_outlined" : "visibility_outlined"} size={20} color="#9CA3AF" />
+      <Icon name={visible ? "visibility_off_outlined" : "visibility_outlined"} size={20} color={Colors.hint} />
     </button>
   );
 }
@@ -88,7 +89,7 @@ export function ChangePasswordScreen() {
       <PlainPage title="Đổi mật khẩu">
         {() => (
           <div className="mx-auto" style={{ maxWidth: 560, padding: "8px 20px 32px" }}>
-            <style>{".pf-input .neu-input::placeholder{color:#B8BEC8}"}</style>
+            <style>{`.pf-input .neu-input::placeholder{color:${Colors.placeholder}}`}</style>
             <FieldLabel>Mật khẩu hiện tại</FieldLabel>
             <NeuTextField
               className="pf-input"
@@ -117,7 +118,7 @@ export function ChangePasswordScreen() {
               style={inputStyle}
               suffixIcon={<EyeButton visible={showNext} onToggle={() => setShowNext((v) => !v)} />}
             />
-            <p className="font-inter text-[11px]" style={{ color: "#9CA3AF", paddingLeft: 4, paddingTop: 6 }}>
+            <p className="font-inter text-[11px]" style={{ color: Colors.hint, paddingLeft: 4, paddingTop: 6 }}>
               8–64 ký tự, gồm chữ hoa, chữ thường và ít nhất 1 chữ số.
             </p>
             <div style={{ height: 18 }} />

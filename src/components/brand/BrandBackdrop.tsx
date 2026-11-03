@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import { ParallaxLayer, useParallax } from "@/components/auth/parallax";
 import { ParticleField } from "./ParticleField";
 import { attachCanvas, hexToRgb } from "./canvasUtil";
+import { Colors, Alpha } from "@/lib/colors";
 
 // (x, y theo tỉ lệ, bán kính px)
 const STARS: readonly (readonly [number, number, number])[] = [
@@ -76,8 +77,8 @@ const GRID_GAP = 28;
 const GRID_INSET = 24;
 const GRID_DEPTH = -8;
 
-const VIOLET = hexToRgb("#9B4FD3");
-const BLUE = hexToRgb("#6F86F2");
+const VIOLET = hexToRgb(Colors.authViolet);
+const BLUE = hexToRgb(Colors.authBlue);
 const CURSOR_RADIUS = 150;
 const CURSOR_PUSH = 10;
 
@@ -170,7 +171,7 @@ export function BrandBackdrop() {
         className="pointer-events-none absolute"
         style={{
           inset: -GRID_INSET,
-          backgroundImage: "radial-gradient(circle, rgba(124,58,237,0.078) 1.1px, transparent 1.6px)",
+          backgroundImage: `radial-gradient(circle, ${Alpha.violet078} 1.1px, transparent 1.6px)`,
           backgroundSize: `${GRID_GAP}px ${GRID_GAP}px`,
         }}
       />
@@ -185,7 +186,7 @@ export function BrandBackdrop() {
         <GlowBlob size="38vmax" rgb="240,166,202" alpha={0.2} />
       </ParallaxLayer>
       <ParallaxLayer depth={-18} className="pointer-events-none absolute" style={{ inset: -40 }}>
-        <SparkleField color="#A957D7" opacity={0.22} className="inset-0" />
+        <SparkleField color={Colors.brandTop} opacity={0.22} className="inset-0" />
       </ParallaxLayer>
       {/* Hạt lơ lửng trôi chậm, mỗi hạt một độ sâu parallax. */}
       <ParticleField />

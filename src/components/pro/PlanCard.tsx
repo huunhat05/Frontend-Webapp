@@ -12,6 +12,7 @@ import { useEntitlements } from "@/lib/query";
 import { Routes } from "@/lib/routes";
 import { ProColors, ProIconTile } from "./ProBadge";
 import { QuotaMeter } from "./QuotaMeter";
+import { Colors, Alpha } from "@/lib/colors";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -63,10 +64,10 @@ function UpgradeButton({ label }: { label: string }) {
         height: 50,
         background: ProColors.gradient,
         borderRadius: 26,
-        boxShadow: "0 6px 14px rgba(168,85,247,0.2)",
+        boxShadow: `0 6px 14px ${Alpha.purple20}`,
       }}
     >
-      <Icon name="auto_awesome_rounded" size={18} color="#fff" />
+      <Icon name="auto_awesome_rounded" size={18} color={Colors.white} />
       <span className="ml-2 min-w-0 truncate font-baloo text-[16px] font-bold text-white">{label}</span>
     </Link>
   );
@@ -83,9 +84,9 @@ function ProPlan({ e }: { e: Entitlements }) {
       className="flex items-center transition-[filter] hover:brightness-[0.98]"
       style={{
         padding: 18,
-        background: "linear-gradient(to right, #F3ECFF, #FFF4E6)",
+        background: `linear-gradient(to right, ${Colors.violetTintLight}, ${Colors.warmTint})`,
         borderRadius: NeuRadius.listItem,
-        border: "1px solid #E4D6FA",
+        border: `1px solid ${Colors.violetBorder}`,
       }}
     >
       <ProIconTile icon="workspace_premium_rounded" size={46} />
@@ -95,7 +96,7 @@ function ProPlan({ e }: { e: Entitlements }) {
         </div>
         <div
           className="font-inter text-[12.5px]"
-          style={{ color: expiringSoon ? "#B45309" : ProColors.muted, fontWeight: expiringSoon ? 600 : 400 }}
+          style={{ color: expiringSoon ? Colors.amber700 : ProColors.muted, fontWeight: expiringSoon ? 600 : 400 }}
         >
           {expiringSoon ? `Còn ${daysLeft} ngày · hết hạn ${until}` : `Hiệu lực đến ${until}`}
         </div>

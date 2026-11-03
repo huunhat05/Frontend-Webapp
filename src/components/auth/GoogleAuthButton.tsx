@@ -10,6 +10,7 @@ import Script from "next/script";
 import { NeuSurface, Spinner } from "@/components/neu";
 import { GOOGLE_CLIENT_ID } from "@/lib/api/client";
 import { NeuDepth, NeuTones } from "@/lib/neu";
+import { Colors } from "@/lib/colors";
 
 /** Lấy email từ payload của Google ID token (base64url, không dùng thư viện). */
 export function decodeJwtEmail(idToken: string): string | null {
@@ -115,7 +116,7 @@ export function GoogleAuthButton({
         role="group"
         aria-label="Đăng nhập với Google"
       >
-        {showSpinner && <Spinner size={22} color="#5826A8" stroke={2.5} />}
+        {showSpinner && <Spinner size={22} color={Colors.violetInk} stroke={2.5} />}
         <div ref={btnRef} style={{ height: 40, display: showSpinner ? "none" : "flex", alignItems: "center", justifyContent: "center" }} />
       </NeuSurface>
     </>

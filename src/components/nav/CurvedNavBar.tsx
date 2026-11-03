@@ -10,6 +10,7 @@ import { NeuIconButton } from "@/components/neu";
 import { Icon } from "@/components/icons/Icon";
 import { clayLedge } from "@/lib/neu";
 import { NAV_LABELS, NAV_SLOT_ICONS } from "./navIcons";
+import { Colors, Alpha } from "@/lib/colors";
 
 const BAR_H = 58;
 const ACTIVE = 46;
@@ -118,13 +119,13 @@ export function CurvedNavBar({ currentIndex, onTap }: { currentIndex: number; on
               width: w,
               height: BAR_H,
               borderRadius: RADIUS,
-              boxShadow: `-${DEPTH}px -${DEPTH}px 14px rgba(255,255,255,0.8), ${DEPTH}px ${DEPTH}px 14px rgba(207,202,217,0.55)`,
+              boxShadow: `-${DEPTH}px -${DEPTH}px 14px ${Alpha.white80}, ${DEPTH}px ${DEPTH}px 14px rgba(207,202,217,0.55)`,
             }}
           />
         )}
         {w > 0 && (
           <svg aria-hidden className="absolute left-0" width={w} height={BAR_H} style={{ bottom: DEPTH, overflow: "visible" }}>
-            <path ref={pathRef} fill="#F4F2F8" />
+            <path ref={pathRef} fill={Colors.neuMain} />
           </svg>
         )}
 
@@ -160,7 +161,7 @@ export function CurvedNavBar({ currentIndex, onTap }: { currentIndex: number; on
                   initial={false}
                   animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.7 }}
                   transition={{ duration: ICON_DURATION, ease: "easeOut" }}
-                  style={{ background: "#FFFFFF", border: "1px solid #E6E0F0", boxShadow: "0 4px 12px rgba(98,51,196,0.2)" }}
+                  style={{ background: Colors.white, border: `1px solid ${Colors.lavenderBorder}`, boxShadow: "0 4px 12px rgba(98,51,196,0.2)" }}
                 />
                 <motion.span
                   className="relative flex"

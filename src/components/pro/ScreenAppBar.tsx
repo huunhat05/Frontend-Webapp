@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons/Icon";
 import { Routes } from "@/lib/routes";
 import { canGoBack } from "@/lib/navHistory";
+import { Colors } from "@/lib/colors";
 
 type Router = ReturnType<typeof useRouter>;
 
@@ -23,7 +24,7 @@ export function ScreenAppBar({
   showBack = true,
   onBack,
   titleSpacing = 16,
-  titleColor = "#111827",
+  titleColor = Colors.ink,
   titleLineHeight,
   iconColor = "#1D1B20",
   backFallback = Routes.mainHome,

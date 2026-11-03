@@ -2,46 +2,47 @@
 // lib/widgets/neu/clay_button_surface.dart. Bóng được tính bằng HSL giống hệt
 // bản Flutter (sáng +9%, tối −13% lightness) rồi xuất ra CSS box-shadow.
 
+import { Colors } from "@/lib/colors";
+
 export interface NeuTone {
   base: string;
   onColor: string;
 }
 
-const INK = "#111827";
-const tone = (base: string, onColor = INK): NeuTone => ({ base, onColor });
+const tone = (base: string, onColor = Colors.ink): NeuTone => ({ base, onColor });
 
 export const NeuTones = {
-  mainWhite: tone("#F4F2F8"),
-  authWhite: tone("#EEE6F6"),
-  authPurple: tone("#D3C0EC", "#5826A8"),
-  welcomeCta: tone("#D3C0EC", "#5826A8"),
-  onboardingCta: tone("#D3C0EC", "#5826A8"),
-  violetPink: tone("#D3C0EC", "#5826A8"),
-  secondaryButton: tone("#E3DDEE"),
-  pastelPill: tone("#F4F2F8"),
-  lavenderCard: tone("#F1ECF8"),
-  dayChip: tone("#F4F2F8"),
-  violet: tone("#C9B3E6", "#5826A8"),
-  mauve: tone("#EDE7F4", "#5826A8"),
-  primary: tone("#D0CDF4", "#4F46E5"),
-  primarySoft: tone("#E7E5FA", "#4F46E5"),
-  error: tone("#EDBBBB", "#B91C1C"),
-  errorSoft: tone("#F8E4E4", "#B91C1C"),
-  success: tone("#BFE3D2", "#0A8A60"),
-  warning: tone("#EEDDB2", "#92650A"),
-  warningSoft: tone("#F7EFDD", "#92650A"),
-  navFab: tone("#F4F2F8"),
-  disabled: tone("#EDEAF2", "#9C93AE"),
+  mainWhite: tone(Colors.neuMain),
+  authWhite: tone(Colors.neuAuth),
+  authPurple: tone(Colors.violetSoft, Colors.violetInk),
+  welcomeCta: tone(Colors.violetSoft, Colors.violetInk),
+  onboardingCta: tone(Colors.violetSoft, Colors.violetInk),
+  violetPink: tone(Colors.violetSoft, Colors.violetInk),
+  secondaryButton: tone(Colors.secondaryButton),
+  pastelPill: tone(Colors.neuMain),
+  lavenderCard: tone(Colors.lavenderCard),
+  dayChip: tone(Colors.neuMain),
+  violet: tone(Colors.violetPastel, Colors.violetInk),
+  mauve: tone("#EDE7F4", Colors.violetInk),
+  primary: tone("#D0CDF4", Colors.primary),
+  primarySoft: tone(Colors.primarySoft, Colors.primary),
+  error: tone("#EDBBBB", Colors.danger),
+  errorSoft: tone("#F8E4E4", Colors.danger),
+  success: tone("#BFE3D2", Colors.successInk),
+  warning: tone("#EEDDB2", Colors.warningInk),
+  warningSoft: tone("#F7EFDD", Colors.warningInk),
+  navFab: tone(Colors.neuMain),
+  disabled: tone("#EDEAF2", Colors.disabledInk),
 } as const satisfies Record<string, NeuTone>;
 
 export type NeuToneName = keyof typeof NeuTones;
 
 export const NeuColors = {
-  hint: "#7A7A7A",
-  errorRing: "#B91C1C",
-  focusAuth: "#5826A8",
-  focusMain: "#7B5EA7",
-  authSheetBg: "#EEE6F6",
+  hint: Colors.neuHint,
+  errorRing: Colors.danger,
+  focusAuth: Colors.violetInk,
+  focusMain: Colors.violetMid,
+  authSheetBg: Colors.neuAuth,
 };
 
 export const NeuRadius = { card: 28, listItem: 24, tag: 14, authSheet: 74 };
@@ -163,14 +164,14 @@ export interface ClayPalette {
 }
 
 export const ClayPalettes = {
-  violet: { top: "#8257E0", bottom: "#6233C4", ledge: "#44198A", foreground: "#FFFFFF", filled: true },
-  danger: { top: "#EC5B5B", bottom: "#D32F2F", ledge: "#9E1C1C", foreground: "#FFFFFF", filled: true },
-  success: { top: "#1DB27E", bottom: "#0A8A60", ledge: "#056344", foreground: "#FFFFFF", filled: true },
+  violet: { top: Colors.clayTop, bottom: Colors.clayBottom, ledge: "#44198A", foreground: Colors.white, filled: true },
+  danger: { top: "#EC5B5B", bottom: "#D32F2F", ledge: "#9E1C1C", foreground: Colors.white, filled: true },
+  success: { top: "#1DB27E", bottom: Colors.successInk, ledge: "#056344", foreground: Colors.white, filled: true },
   disabled: {
     top: "#EFECF4",
     bottom: "#E6E2EE",
     ledge: "#D3CDDD",
-    foreground: "#9C93AE",
+    foreground: Colors.disabledInk,
     border: "#DCD6E6",
     filled: true,
   },
@@ -180,7 +181,7 @@ export const ClayPalettes = {
 export function lightClayPalette(t: NeuTone): ClayPalette {
   const hsl = toHsl(t.base);
   return {
-    top: "#FFFFFF",
+    top: Colors.white,
     bottom: hslCss({ ...hsl, l: clamp01(Math.min(hsl.l, 0.95) + 0.02) }),
     ledge: hslCss({ ...hsl, s: clamp01(hsl.s + 0.1), l: clamp01(hsl.l - 0.2) }),
     foreground: t.onColor,

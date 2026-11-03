@@ -29,6 +29,7 @@ import { formatVnd } from "@/lib/format";
 import { NeuTones } from "@/lib/neu";
 import { qk, queryClient, usePlanPricing } from "@/lib/query";
 import { Routes } from "@/lib/routes";
+import { Colors } from "@/lib/colors";
 
 export function CheckoutScreen() {
   const raw = useSearchParams().get("cycle");
@@ -190,8 +191,8 @@ function OrderSummary({ price, onChangeCycle }: { price: PlanPrice; onChangeCycl
           height={40}
           main
           thumbTone={NeuTones.violet}
-          selectedStyle={{ fontFamily: "var(--font-baloo)", fontSize: 14, fontWeight: 700, color: "#5826A8" }}
-          unselectedStyle={{ fontFamily: "var(--font-baloo)", fontSize: 14, fontWeight: 600, color: "#9CA3AF" }}
+          selectedStyle={{ fontFamily: "var(--font-baloo)", fontSize: 14, fontWeight: 700, color: Colors.violetInk }}
+          unselectedStyle={{ fontFamily: "var(--font-baloo)", fontSize: 14, fontWeight: 600, color: Colors.hint }}
         />
       </div>
       <div className="mt-4 flex items-center">
@@ -207,7 +208,7 @@ function OrderSummary({ price, onChangeCycle }: { price: PlanPrice; onChangeCycl
           <span className={`${label} min-w-0 flex-1`} style={{ color: ProColors.muted }}>
             Ưu đãi gói năm
           </span>
-          <span className={value} style={{ color: "#0A8A60" }}>
+          <span className={value} style={{ color: Colors.successInk }}>
             -{formatVnd(fullPrice - b.price)}
           </span>
         </div>
@@ -217,12 +218,12 @@ function OrderSummary({ price, onChangeCycle }: { price: PlanPrice; onChangeCycl
           <span className={`${label} min-w-0 flex-1`} style={{ color: ProColors.muted }}>
             Ưu đãi lần nạp đầu (-{price.discountPercent}%)
           </span>
-          <span className={value} style={{ color: "#0A8A60" }}>
+          <span className={value} style={{ color: Colors.successInk }}>
             -{formatVnd(promoOff)}
           </span>
         </div>
       )}
-      <div className="my-3" style={{ height: 1, background: "#E9E4F2" }} />
+      <div className="my-3" style={{ height: 1, background: Colors.lavenderLine }} />
       <div className="flex items-center">
         <span className="min-w-0 flex-1 font-inter text-[14px] font-semibold" style={{ color: ProColors.ink }}>
           Tổng cộng
@@ -275,9 +276,9 @@ function MethodTile({
       style={{
         cursor: "pointer",
         padding: 14,
-        background: selected ? ProColors.softBg : "#FBFAFD",
+        background: selected ? ProColors.softBg : Colors.cardTint,
         borderRadius: 18,
-        border: `${selected ? 2 : 1}px solid ${selected ? ProColors.violet : "#E6E0EF"}`,
+        border: `${selected ? 2 : 1}px solid ${selected ? ProColors.violet : Colors.lavenderBorderAlt}`,
         transition: "background 180ms, border-color 180ms",
       }}
     >
@@ -301,7 +302,7 @@ function MethodTile({
         <Icon
           name={single ? "check_circle_rounded" : selected ? "radio_button_checked_rounded" : "radio_button_off_rounded"}
           size={24}
-          color={selected ? ProColors.violet : "#CFC7DD"}
+          color={selected ? ProColors.violet : Colors.lavenderMid}
         />
       </span>
     </button>

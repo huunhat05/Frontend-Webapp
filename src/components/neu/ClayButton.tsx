@@ -4,6 +4,7 @@ import { forwardRef, useState } from "react";
 import { clsx } from "clsx";
 import { clayLedge, clayPaletteFor, ClayPalettes, NeuDepth, withAlpha, type ClayPalette, type NeuToneName } from "@/lib/neu";
 import { Spinner } from "./Spinner";
+import { Colors } from "@/lib/colors";
 
 export interface ClaySurfaceProps {
   palette: ClayPalette;
@@ -55,7 +56,7 @@ export function ClaySurface({ palette: p, radius, ledge, pressed, elevated = tru
           borderRadius: r,
           background: `linear-gradient(to bottom, ${p.top}, ${p.bottom})`,
           boxShadow: [
-            `inset 0 2.5px 3.5px ${withAlpha("#FFFFFF", p.filled ? 0.32 : 0.9)}`,
+            `inset 0 2.5px 3.5px ${withAlpha(Colors.white, p.filled ? 0.32 : 0.9)}`,
             `inset 0 -2.5px 4.6px ${withAlpha(p.ledge, p.filled ? 0.3 : 0.14)}`,
             p.border ? `inset 0 0 0 1.5px ${p.border}` : null,
           ]

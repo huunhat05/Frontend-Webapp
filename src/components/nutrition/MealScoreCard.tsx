@@ -20,22 +20,21 @@ import { Icon, type IconName } from "@/components/icons/Icon";
 import { showSheet } from "@/components/overlay/overlay";
 import { NeuTones, withAlpha } from "@/lib/neu";
 import { MEAL_FLAGS, type MealFlag, type MealGrade, type MealScore, type MealScoreBreakdownItem } from "@/lib/api/models";
+import { Colors } from "@/lib/colors";
 
-const INK = "#1F2937";
-const MUTED = "#6B7280";
 
 function gradeColor(grade: MealGrade): string {
   switch (grade) {
     case "A":
-      return "#16A34A";
+      return Colors.green600;
     case "B":
       return "#0D9488";
     case "C":
-      return "#CA8A04";
+      return Colors.yellow600;
     case "D":
       return "#EA580C";
     case "F":
-      return "#DC2626";
+      return Colors.red600;
   }
 }
 
@@ -58,12 +57,12 @@ export function MealScoreCard({
         <GradeBadge grade={score.grade} value={score.value} color={color} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center">
-            <span className="font-inter text-[13px] font-bold" style={{ color: INK }}>
+            <span className="font-inter text-[13px] font-bold" style={{ color: Colors.inkSoft }}>
               Điểm bữa ăn
             </span>
             {loading && (
               <span className="ml-2 flex" role="status" aria-label="Đang chấm lại">
-                <Spinner size={11} stroke={1.8} color="#A78BFA" />
+                <Spinner size={11} stroke={1.8} color={Colors.violet400} />
               </span>
             )}
           </div>
@@ -83,14 +82,14 @@ export function MealScoreCard({
       {score.highlights.length > 0 && (
         <div style={{ marginTop: 6 }}>
           {score.highlights.map((h, i) => (
-            <NoteLine key={`h${i}`} icon="✓" text={h} color="#16A34A" />
+            <NoteLine key={`h${i}`} icon="✓" text={h} color={Colors.green600} />
           ))}
         </div>
       )}
       {score.improvements.length > 0 && (
         <div style={{ marginTop: score.highlights.length === 0 ? 6 : 2 }}>
           {score.improvements.map((h, i) => (
-            <NoteLine key={`i${i}`} icon="↑" text={h} color="#CA8A04" />
+            <NoteLine key={`i${i}`} icon="↑" text={h} color={Colors.yellow600} />
           ))}
         </div>
       )}
@@ -127,7 +126,7 @@ function GradeBadge({ grade, value, color }: { grade: MealGrade; value: number; 
 function SpeechBubble({ text }: { text: string }) {
   return (
     <div className="bg-white" style={{ padding: "7px 10px", borderRadius: 12 }}>
-      <p className="font-inter text-[12px] italic" style={{ color: INK }}>
+      <p className="font-inter text-[12px] italic" style={{ color: Colors.inkSoft }}>
         {text}
       </p>
     </div>
@@ -140,7 +139,7 @@ function BreakdownBar({ item, color, showAiIcon }: { item: MealScoreBreakdownIte
     <div>
       <div className="flex items-center justify-between">
         <div className="flex min-w-0 flex-1 items-center">
-          <span className="min-w-0 font-inter text-[12px] font-semibold" style={{ color: INK }}>
+          <span className="min-w-0 font-inter text-[12px] font-semibold" style={{ color: Colors.inkSoft }}>
             {item.label}
           </span>
           {showAiIcon && (
@@ -149,7 +148,7 @@ function BreakdownBar({ item, color, showAiIcon }: { item: MealScoreBreakdownIte
             </span>
           )}
         </div>
-        <span className="font-inter text-[11px]" style={{ color: MUTED }}>
+        <span className="font-inter text-[11px]" style={{ color: Colors.ink2 }}>
           {item.points}/{item.max}
         </span>
       </div>
@@ -171,7 +170,7 @@ function NoteLine({ icon, text, color }: { icon: string; text: string; color: st
       <span className="text-[12px] font-extrabold" style={{ color }}>
         {icon}
       </span>
-      <span className="min-w-0 flex-1 font-inter text-[12px]" style={{ color: INK }}>
+      <span className="min-w-0 flex-1 font-inter text-[12px]" style={{ color: Colors.inkSoft }}>
         {text}
       </span>
     </div>
@@ -197,7 +196,7 @@ export function MealFlagsRow({ flags }: { flags: MealFlag[] }) {
     <div className="flex flex-wrap" style={{ gap: 6 }}>
       {flags.map((f) => {
         const info = MEAL_FLAGS[f];
-        const color = info.positive ? "#16A34A" : "#B45309";
+        const color = info.positive ? Colors.green600 : Colors.amber700;
         return (
           <span
             key={f}
@@ -259,12 +258,12 @@ export function showMealScoreSheet({ title, score }: { title: string; score: Mea
         }}
       >
         <div className="flex justify-center">
-          <span className="block rounded-sm" style={{ width: 40, height: 4, background: "#D1D5DB" }} />
+          <span className="block rounded-sm" style={{ width: 40, height: 4, background: Colors.gray300 }} />
         </div>
-        <h2 className="font-baloo text-[19px] font-bold" style={{ color: INK, marginTop: 14 }}>
+        <h2 className="font-baloo text-[19px] font-bold" style={{ color: Colors.inkSoft, marginTop: 14 }}>
           {title}
         </h2>
-        <p className="font-inter text-[12px]" style={{ color: MUTED, marginTop: 4 }}>
+        <p className="font-inter text-[12px]" style={{ color: Colors.ink2, marginTop: 4 }}>
           Chấm theo mục tiêu dinh dưỡng hiện tại của bạn
         </p>
         <div style={{ marginTop: 14 }}>

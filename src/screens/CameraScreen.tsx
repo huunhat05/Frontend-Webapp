@@ -31,6 +31,7 @@ import { Routes } from "@/lib/routes";
 import { canGoBack } from "@/lib/navHistory";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { useCapture } from "@/stores/capture";
+import { Colors } from "@/lib/colors";
 
 // Số màn camera đang mount: tránh xoá ảnh nhầm khi StrictMode mount/unmount/mount.
 let activeCameras = 0;
@@ -225,7 +226,7 @@ export function CameraScreen() {
           {/* Top bar */}
           <div className="px-2 py-3">
             <div className="relative flex items-center justify-center" style={{ height: 47 }}>
-              <span className="font-inter text-[18px] font-bold" style={{ color: "#1F2937" }}>
+              <span className="font-inter text-[18px] font-bold" style={{ color: Colors.inkSoft }}>
                 Snaf
               </span>
               <div className="absolute left-4 top-1/2 -translate-y-1/2">
@@ -233,7 +234,7 @@ export function CameraScreen() {
               </div>
               <div className="absolute right-4 top-0">
                 <NeuIconButton label="Đóng" size={44} onClick={close}>
-                  <Icon name="close_rounded" size={24} color="#1F2937" />
+                  <Icon name="close_rounded" size={24} color={Colors.inkSoft} />
                 </NeuIconButton>
               </div>
             </div>

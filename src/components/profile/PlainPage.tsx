@@ -7,6 +7,7 @@
 import { ScreenAppBar } from "@/components/pro/ScreenAppBar";
 import { Routes } from "@/lib/routes";
 import { useElementWidth } from "@/components/pro/useElementWidth";
+import { Colors } from "@/lib/colors";
 
 export function PlainPage({
   title,
@@ -19,8 +20,8 @@ export function PlainPage({
 }) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
   return (
-    <div ref={ref} className="flex h-dvh flex-col" style={{ background: "#FFFFFF" }}>
-      <ScreenAppBar title={title} background="#FFFFFF" showBack={showBack} titleColor="#1F2937" backFallback={Routes.mainProfile} />
+    <div ref={ref} className="flex h-dvh flex-col" style={{ background: Colors.white }}>
+      <ScreenAppBar title={title} background={Colors.white} showBack={showBack} titleColor={Colors.inkSoft} backFallback={Routes.mainProfile} />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         {width > 0 && children(width)}
       </div>

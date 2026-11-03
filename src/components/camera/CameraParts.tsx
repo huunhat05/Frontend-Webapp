@@ -11,11 +11,9 @@ import { useEntitlements } from "@/lib/query";
 import { isPro, quotaExhausted } from "@/lib/api/models";
 import { NeuTones } from "@/lib/neu";
 import { Ring } from "./Ring";
+import { Colors } from "@/lib/colors";
 
-export const PASTEL_START = "#A78BFA";
-export const PASTEL_MID = "#818CF8";
-export const PASTEL_END = "#F0ABFC";
-export const PASTEL_GRADIENT = `linear-gradient(to bottom right, ${PASTEL_START}, ${PASTEL_MID}, ${PASTEL_END})`;
+export const PASTEL_GRADIENT = `linear-gradient(to bottom right, ${Colors.violet400}, ${Colors.indigo400}, ${Colors.fuchsia300})`;
 
 export function GradientCircle({ size, children }: { size: number; children: React.ReactNode }) {
   return (
@@ -29,9 +27,9 @@ export function LoadingPlaceholder() {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center">
       <GradientCircle size={80}>
-        <Ring size={36} color={PASTEL_MID} stroke={2.5} track="rgba(255,255,255,0.38)" />
+        <Ring size={36} color={Colors.indigo400} stroke={2.5} track="rgba(255,255,255,0.38)" />
       </GradientCircle>
-      <p className="font-inter text-[14px]" style={{ color: "#6B7280", marginTop: 16 }}>
+      <p className="font-inter text-[14px]" style={{ color: Colors.ink2, marginTop: 16 }}>
         Đang khởi động camera...
       </p>
     </div>
@@ -45,17 +43,17 @@ export function WebUploadPlaceholder({ onPick, message }: { onPick: () => void; 
       <NeuCard padding="28px 24px 24px" className="m-auto w-fit max-w-full">
         <div className="flex flex-col items-center">
           <GradientCircle size={80}>
-            <Icon name="upload_rounded" size={36} color="#fff" />
+            <Icon name="upload_rounded" size={36} color={Colors.white} />
           </GradientCircle>
-          <p className="font-inter text-[14px]" style={{ color: "#6B7280", marginTop: 16 }}>
+          <p className="font-inter text-[14px]" style={{ color: Colors.ink2, marginTop: 16 }}>
             Tải ảnh món ăn lên
           </p>
-          <p className="text-center font-inter text-[13px]" style={{ lineHeight: 1.5, color: "#6B7280", marginTop: 8 }}>
+          <p className="text-center font-inter text-[13px]" style={{ lineHeight: 1.5, color: Colors.ink2, marginTop: 8 }}>
             {message ?? "Chọn một ảnh món ăn từ máy tính hoặc thiết bị của bạn để AI phân tích dinh dưỡng."}
           </p>
           <div style={{ marginTop: 20 }}>
             <NeuIconButton label="Chọn ảnh từ thư viện" tone="violet" size={56} onClick={onPick}>
-              <Icon name="photo_library_rounded" size={26} color="#fff" />
+              <Icon name="photo_library_rounded" size={26} color={Colors.white} />
             </NeuIconButton>
           </div>
         </div>
@@ -80,12 +78,12 @@ export function DesktopUploadPanel({
     <div className="absolute inset-0 flex overflow-y-auto" style={{ padding: 32 }}>
       <div className="m-auto flex w-full flex-col items-center" style={{ maxWidth: 460 }}>
         <GradientCircle size={96}>
-          <Icon name="add_photo_alternate_rounded" size={44} color="#fff" />
+          <Icon name="add_photo_alternate_rounded" size={44} color={Colors.white} />
         </GradientCircle>
-        <h2 className="text-center font-baloo text-[24px] font-bold" style={{ color: "#1F2937", lineHeight: 1.2, marginTop: 20 }}>
+        <h2 className="text-center font-baloo text-[24px] font-bold" style={{ color: Colors.inkSoft, lineHeight: 1.2, marginTop: 20 }}>
           Chọn ảnh món ăn
         </h2>
-        <p className="text-center font-inter text-[14px]" style={{ color: "#6B7280", lineHeight: 1.5, marginTop: 6 }}>
+        <p className="text-center font-inter text-[14px]" style={{ color: Colors.ink2, lineHeight: 1.5, marginTop: 6 }}>
           {message ?? "Ảnh JPG hoặc PNG chụp rõ món ăn, đủ sáng và thấy trọn đĩa sẽ cho kết quả chính xác hơn."}
         </p>
         <div style={{ marginTop: 24, width: 240 }}>
@@ -100,7 +98,7 @@ export function DesktopUploadPanel({
             onClick={onUseWebcam}
             disabled={busy}
             className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 font-inter text-[14px] font-semibold hover:bg-black/[0.04] disabled:opacity-40"
-            style={{ color: "#6D28D9", marginTop: 10 }}
+            style={{ color: Colors.violet700, marginTop: 10 }}
           >
             <Icon name="videocam_outlined" size={18} />
             Dùng webcam
@@ -123,7 +121,7 @@ export function OptionButton({
 }) {
   return (
     <NeuIconButton label={label} tone="violet" size={52} onClick={onClick}>
-      <Icon name={icon} size={24} color="#fff" />
+      <Icon name={icon} size={24} color={Colors.white} />
     </NeuIconButton>
   );
 }
@@ -133,7 +131,7 @@ export function ShutterButton({ busy, onClick }: { busy: boolean; onClick: () =>
   return (
     <div style={{ opacity: busy ? 0.5 : 1, transition: "opacity 150ms" }}>
       <NeuIconButton label="Chụp ảnh" tone="violet" size={76} depth={6} onClick={busy ? undefined : onClick}>
-        <Icon name="camera_alt_rounded" size={30} color="#fff" />
+        <Icon name="camera_alt_rounded" size={30} color={Colors.white} />
       </NeuIconButton>
     </div>
   );
@@ -144,7 +142,7 @@ export function WebPickButton({ busy, onClick }: { busy: boolean; onClick: () =>
   return (
     <div style={{ opacity: busy ? 0.5 : 1, transition: "opacity 150ms" }}>
       <NeuIconButton label="Chọn ảnh từ thư viện" tone="violet" size={76} depth={6} onClick={busy ? undefined : onClick}>
-        <Icon name="photo_library_rounded" size={30} color="#fff" />
+        <Icon name="photo_library_rounded" size={30} color={Colors.white} />
       </NeuIconButton>
     </div>
   );
@@ -164,7 +162,7 @@ export function ReviewActionButton({
 }) {
   return (
     <NeuIconButton label={label} tone={primary ? "violet" : "mainWhite"} size={64} depth={6} onClick={onClick}>
-      <Icon name={icon} size={28} color={primary ? "#fff" : "#1F2937"} />
+      <Icon name={icon} size={28} color={primary ? Colors.white : Colors.inkSoft} />
     </NeuIconButton>
   );
 }
@@ -200,9 +198,9 @@ export function CornerBrackets() {
         <svg width={w} height={h} className="absolute inset-0">
           <defs>
             <linearGradient id={gid} gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={w} y2={h}>
-              <stop offset="0" stopColor={PASTEL_START} />
-              <stop offset="0.5" stopColor={PASTEL_MID} />
-              <stop offset="1" stopColor={PASTEL_END} />
+              <stop offset="0" stopColor={Colors.violet400} />
+              <stop offset="0.5" stopColor={Colors.indigo400} />
+              <stop offset="1" stopColor={Colors.fuchsia300} />
             </linearGradient>
           </defs>
           {corners.map((c, i) => (
@@ -239,8 +237,8 @@ export function PhotoQuotaChip() {
       label={`Còn ${q.remaining} trên ${q.limit} lượt phân tích AI hôm nay`}
     >
       <span className="flex items-center" style={{ gap: 6 }}>
-        <Icon name={out ? "lock_rounded" : "auto_awesome_rounded"} size={15} color={out ? "#B91C1C" : "#7C3AED"} />
-        <span className="font-inter text-[12px] font-bold" style={{ color: out ? "#B91C1C" : "#1F2937" }}>
+        <Icon name={out ? "lock_rounded" : "auto_awesome_rounded"} size={15} color={out ? Colors.danger : Colors.secondary} />
+        <span className="font-inter text-[12px] font-bold" style={{ color: out ? Colors.danger : Colors.inkSoft }}>
           {q.remaining}/{q.limit} lượt AI
         </span>
       </span>
