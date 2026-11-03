@@ -53,7 +53,12 @@ export const authApi = {
   verifyOtp: (email: string, otp: string) => api<void>("/auth/verify-otp", { method: "POST", body: { email, otp } }),
   resendOtp: (email: string) => api<void>("/auth/resend-otp", { method: "POST", body: { email } }),
   async login(email: string, password: string) {
-    const r = await api<TokenResult>("/auth/login", { method: "POST", body: { email, password } });
+    // Tài khoản cũ đăng nhập sau khi bấm link chiến dịch → gắn nguồn để tính "người dùng cũ quay lại".
+    const r = await api<TokenResult>("/auth/login", {
+      method: "POST",
+      body: { email, password, attribution: pendingAttribution() },
+    });
+    clearAttribution();
     tokenStorage.saveTokens(r.accessToken, r.refreshToken);
     tokenStorage.saveEmail(email);
   },
